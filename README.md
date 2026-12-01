@@ -2,12 +2,12 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 01. Si apre una finestra con un contesto OpenGL 4.1 core e si chiude con `Esc`.
+**Stato:** tappa 02. La finestra mostra un cubo che ruota e una sfera, colorati in base alle normali; shader e mesh si leggono da `resources/`.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
 - CMake 3.28 o successivo
-- Git (CMake scarica SFML 3.0.2 alla prima configurazione)
+- Git (CMake scarica SFML 3.0.2 e GLM 1.0.3 alla prima configurazione)
 - Su Linux, le librerie di sviluppo di X11, Xrandr, Xcursor, Xi, udev e OpenGL (vedi [.github/workflows/build.yml](.github/workflows/build.yml))
 
 ## Compilazione, test e avvio
@@ -19,6 +19,8 @@ ctest --test-dir build --output-on-failure
 ```
 Su Windows con Visual Studio: `cmake --build build --config Release` e `ctest --test-dir build -C Release`; l'eseguibile è in `build/Release/`.
 
+La build copia `resources/` accanto all'eseguibile; il programma la cerca a partire dalla propria posizione, quindi si può lanciare da qualunque cartella.
+
 ## Comandi
 | Tasto | Azione |
 |---|---|
@@ -26,8 +28,11 @@ Su Windows con Visual Studio: `cmake --build build --config Release` e `ctest --
 
 ## Struttura
 ```
-src/core/        funzioni comuni (logger)
+src/core/        funzioni comuni (logger, percorsi delle risorse)
+src/render/      shader, mesh sulla GPU, lettura dei file OFF, loader glad
 src/main.cpp     finestra, contesto OpenGL, ciclo degli eventi
+resources/       shader GLSL e mesh OFF, copiati accanto all'eseguibile
+tools/           generatore dell'icosfera (resources/meshes/sphere.off)
 tests/           test eseguiti con CTest (macro CHECK propria)
 external/glad/   loader OpenGL generato con glad (gl:core=4.1, header-only)
 docs/            design, relazione e recap delle tappe
