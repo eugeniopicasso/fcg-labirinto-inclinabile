@@ -1,0 +1,36 @@
+name: build
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    tags: ["Stage_*"]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Su Linux il modulo Window di SFML compila contro X11, udev e OpenGL.
+      - name: Dipendenze di sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libx11-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libudev-dev libgl1-mesa-dev libegl1-mesa-dev
+
+      - name: Configurazione
+        run: cmake -B build -D CMAKE_BUILD_TYPE=Release -D LABIRINTO_WARNINGS_AS_ERRORS=ON
+
+      # --config e -C servono su Windows, dove Visual Studio è multi-configurazione.
+      - name: Compilazione
+        run: cmake --build build --config Release -j 4
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
