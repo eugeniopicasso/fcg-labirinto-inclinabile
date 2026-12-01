@@ -9,6 +9,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | Tappa | Contenuto | Recap |
 |---|---|---|
 | 01 | Finestra, contesto OpenGL 4.1, ciclo eventi, logger, CI | [tappa-01.md](tappe/tappa-01.md) |
+| 02 | Percorsi delle risorse, shader, mesh OFF sulla GPU | [tappa-02.md](tappe/tappa-02.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.
@@ -19,10 +20,16 @@ Il codice, i test, gli script di build e la documentazione sono stati scritti co
 | `stages.sh` | Materiale dei laboratori | Copiato senza modifiche |
 | `external/glad/gl.h` | Laboratori 04-07 (glad 2.0.8, `gl:core=4.1`, header-only) | Copiato senza modifiche |
 | `src/main.cpp` | Laboratorio 04, `00_hello-gl.cc` | Stessa sequenza: impostazioni del contesto, `sf::Window`, `gladLoadGL(sf::Context::getFunction)`, ciclo degli eventi |
-| `CMakeLists.txt` | CMake dei laboratori | Stessa dichiarazione `FetchContent` di SFML 3.0.2 |
+| `CMakeLists.txt` | CMake dei laboratori | Stessa dichiarazione `FetchContent` di SFML 3.0.2 e di GLM 1.0.3 |
+| `src/render/off.cpp` | Laboratori 05-07, `mesh.hh` | Lettura OFF e normali per vertice; `exit()` sostituito da eccezioni, aggiunto il controllo degli indici |
+| `src/render/shader.cpp` | Laboratori 04-07, `hotshaders.hh` | Lettura dei file, compilazione, collegamento e log degli errori; senza ricaricamento a caldo né shader di riserva |
+| `src/render/mesh.cpp` | Laboratorio 07, `send_arrays_2a3f` | VBO interlacciato posizione/normale con due attributi; aggiunto l'EBO |
+| `resources/shaders/basic.*` | Laboratorio 07, `shader_normals.*` | Colore dalla normale |
 
 ## Fonti
 - Slide e laboratori del corso di Fondamenti di Computer Grafica.
 - Documentazione di SFML 3.0: <https://www.sfml-dev.org/documentation/3.0.2/>
 - Documentazione di CMake: <https://cmake.org/cmake/help/latest/>
 - Generatore glad 2: <https://gen.glad.sh/>
+- GLM 1.0.3: <https://github.com/g-truc/glm>
+- Riferimento OpenGL 4.1: <https://registry.khronos.org/OpenGL-Refpages/gl4/>

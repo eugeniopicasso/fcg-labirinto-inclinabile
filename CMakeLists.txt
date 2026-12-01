@@ -10,8 +10,8 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 option(LABIRINTO_WARNINGS_AS_ERRORS "Tratta i warning come errori (usato dalla CI)" OFF)
 
 # ---------------------------------------------------------------------------
-# Dipendenze: SFML 3.0.2 scaricata da FetchContent, come nei laboratori.
-# Serve solo il modulo Window (finestra, eventi, contesto OpenGL).
+# Dipendenze scaricate da FetchContent, come nei laboratori: SFML 3.0.2 (solo
+# il modulo Window: finestra, eventi, contesto OpenGL) e GLM 1.0.3.
 # ---------------------------------------------------------------------------
 include(FetchContent)
 
@@ -25,6 +25,15 @@ FetchContent_Declare(SFML
     EXCLUDE_FROM_ALL
     SYSTEM)
 FetchContent_MakeAvailable(SFML)
+
+# GLM 1.0.3, header-only, come nei laboratori.
+FetchContent_Declare(glm
+    GIT_REPOSITORY https://github.com/g-truc/glm.git
+    GIT_TAG 1.0.3
+    GIT_SHALLOW ON
+    EXCLUDE_FROM_ALL
+    SYSTEM)
+FetchContent_MakeAvailable(glm)
 
 find_package(OpenGL REQUIRED)
 
@@ -51,15 +60,47 @@ target_include_directories(glad SYSTEM INTERFACE ${CMAKE_SOURCE_DIR}/external)
 # core: funzioni comuni senza dipendenze grafiche, testabili da sole.
 # ---------------------------------------------------------------------------
 add_library(core STATIC
-    src/core/log.cpp)
+    src/core/log.cpp
+    src/core/paths.cpp)
 target_include_directories(core PUBLIC ${CMAKE_SOURCE_DIR}/src)
 target_link_libraries(core PUBLIC project_options)
+
+# ---------------------------------------------------------------------------
+# Lettura delle mesh OFF: solo GLM, nessuna chiamata OpenGL, quindi testabile.
+# ---------------------------------------------------------------------------
+add_library(meshdata STATIC
+    src/render/off.cpp)
+target_link_libraries(meshdata PUBLIC core glm::glm-header-only)
+
+# ---------------------------------------------------------------------------
+# render: shader e mesh sulla GPU, più l'implementazione del loader glad.
+# ---------------------------------------------------------------------------
+add_library(render STATIC
+    src/render/glad.cpp
+    src/render/shader.cpp
+    src/render/mesh.cpp)
+target_link_libraries(render PUBLIC meshdata glad OpenGL::GL)
 
 # ---------------------------------------------------------------------------
 # Eseguibile del gioco.
 # ---------------------------------------------------------------------------
 add_executable(labirinto src/main.cpp)
-target_link_libraries(labirinto PRIVATE core glad SFML::Window OpenGL::GL)
+# core, glad e OpenGL arrivano da render come dipendenze pubbliche.
+target_link_libraries(labirinto PRIVATE render SFML::Window)
+
+# Le risorse vengono copiate accanto all'eseguibile a ogni build (solo i file
+# cambiati), così una modifica a uno shader non richiede di ricollegare.
+# TARGET_FILE_DIR vale anche per Visual Studio, dove l'eseguibile sta in Release/.
+add_custom_target(resources ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/resources $<TARGET_FILE_DIR:labirinto>/resources
+    COMMENT "Copia delle risorse accanto all'eseguibile")
+add_dependencies(labirinto resources)
+
+# Generatore della sfera (icosfera) usata per la biglia: non serve al gioco,
+# si lancia a mano per rigenerare resources/meshes/sphere.off.
+add_executable(make_icosphere tools/make_icosphere.cpp)
+target_link_libraries(make_icosphere PRIVATE project_options glm::glm-header-only)
 
 # ---------------------------------------------------------------------------
 # Test: eseguibili semplici registrati in CTest, senza framework esterni.
@@ -74,3 +115,7 @@ function(labirinto_test name)
 endfunction()
 
 labirinto_test(test_log core)
+labirinto_test(test_paths core)
+labirinto_test(test_off meshdata)
+# Il test legge le mesh vere dalla cartella dei sorgenti.
+target_compile_definitions(test_off PRIVATE LABIRINTO_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/resources")

@@ -26,7 +26,7 @@ Avere lo scheletro del progetto: una finestra con un contesto OpenGL 4.1 core fu
 
 ## 5. Problemi incontrati
 - `FetchContent_Declare` con `EXCLUDE_FROM_ALL` richiede CMake 3.28, quindi il minimo dichiarato è 3.28.
-- I commenti in italiano contengono lettere accentate. Su MSVC si è aggiunto `/utf-8` per prevenire il warning C4819, che con `/WX` farebbe fallire la build (da confermare con la prima esecuzione della CI).
+- I commenti in italiano contengono lettere accentate. Su MSVC si è aggiunto `/utf-8` per prevenire il warning C4819, che con `/WX` farebbe fallire la build. La prima esecuzione della CI lo ha confermato: build verde su Windows, come su ubuntu (con le dipendenze apt elencate nel workflow) e su macOS.
 - La compilazione di SFML su macOS produce un warning in `InputImpl.mm`. È codice della dipendenza, non del progetto, e non blocca la build.
 
 ## 6. Come provarla
