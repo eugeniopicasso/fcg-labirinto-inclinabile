@@ -18,7 +18,8 @@ struct Ball {
 };
 
 // Avanza la biglia di dt secondi: l'inclinazione la accelera verso il lato
-// abbassato, l'attrito ne riduce la velocità. Non controlla i muri (tappa 08).
+// abbassato, l'attrito ne riduce la velocità. Non controlla i muri: per
+// questo il gioco chiama advance (collision.hpp), che alterna moto e collisioni.
 void stepBall(Ball& ball, const Tilt& tilt, float dt);
 
 } // namespace game
