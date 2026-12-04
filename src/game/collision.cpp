@@ -71,17 +71,23 @@ void resolveWalls(Ball& ball, const Level& level)
             const glm::vec2 lo(static_cast<float>(c), static_cast<float>(r));
             const glm::vec2 closest = glm::clamp(ball.position, lo, lo + 1.0F);
             const float distance = glm::length(ball.position - closest);
-            if (distance < kBallRadius) {
-                candidates[count++] = {c, r, distance};
+            if (distance >= kBallRadius) {
+                continue;
             }
+            // Prima il muro più vicino: lungo una parete fatta di più celle, la
+            // faccia della cella di fronte spinge fuori la biglia prima che lo
+            // spigolo della cella accanto la devii di lato (il "gradino fantasma"
+            // fra due celle). Con al più 9 muri basta un inserimento ordinato:
+            // si fanno scorrere avanti i più lontani e si inserisce al suo posto.
+            std::size_t slot = count;
+            while (slot > 0 && candidates[slot - 1].distance > distance) {
+                candidates[slot] = candidates[slot - 1];
+                --slot;
+            }
+            candidates[slot] = {c, r, distance};
+            ++count;
         }
     }
-
-    // Prima il muro più vicino: lungo una parete fatta di più celle, la faccia
-    // della cella di fronte spinge fuori la biglia prima che lo spigolo della
-    // cella accanto la devii di lato (il "gradino fantasma" fra due celle).
-    std::sort(candidates.begin(), candidates.begin() + static_cast<std::ptrdiff_t>(count),
-              [](const Candidate& a, const Candidate& b) { return a.distance < b.distance; });
 
     for (std::size_t i = 0; i < count; ++i) {
         // Si ricalcola: la spinta di un muro precedente può aver già risolto questo.

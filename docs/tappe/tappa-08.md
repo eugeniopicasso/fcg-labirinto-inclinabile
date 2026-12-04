@@ -27,6 +27,7 @@ Far urtare la biglia contro i muri del labirinto: rimbalzo smorzato, scorrimento
 ## 5. Problemi incontrati
 - La prima versione del test di rotolamento simulava solo 1/3 di secondo e si aspettava uno spostamento maggiore di quello fisicamente possibile (circa 0.09 celle con 5°): corretta la durata del test, non il codice.
 - La revisione del codice (agente revisore, con 2 milioni di frame casuali senza compenetrazioni) ha segnalato solo problemi minori, corretti prima del merge: la difesa "centro dentro un muro" poteva spingere la biglia nel muro accanto; un `dt` NaN finiva in un cast indefinito; l'ipotesi sul raggio era solo un commento; la tolleranza di un test dipendeva da `kMaxStep`; l'inclinazione usava il `dt` non troncato. Ogni correzione ha un test, salvo quella in `main`.
+- In CI GCC 15 (Ubuntu, con `-Werror`) segnalava `-Warray-bounds` su `std::sort` applicato ai primi `count` elementi di uno `std::array`: un falso allarme, perché `count` non supera 9 ma il compilatore non lo deduce. L'ordinamento è diventato un inserimento ordinato durante la raccolta dei muri (al più 9 elementi), senza `std::sort`; il test dello scorrimento fallisce ancora se si toglie l'ordine.
 
 ## 6. Come provarla
 ```bash
