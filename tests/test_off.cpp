@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cmath>
 #include <filesystem>
 #include <sstream>
@@ -100,9 +101,16 @@ int main()
     {
         const std::filesystem::path meshes = std::filesystem::path(LABIRINTO_RESOURCES_DIR) / "meshes";
         const render::MeshData cube = render::loadOff(meshes / "cube.off");
-        CHECK(cube.positions.size() == 8);
+        // Quattro vertici per faccia: ogni faccia ha le sue normali, così
+        // l'illuminazione non viene smussata sugli spigoli.
+        CHECK(cube.positions.size() == 24);
         CHECK(cube.triangles.size() == 12);
         CHECK(hasOutwardNormals(cube));
+        for (const glm::vec3& n : cube.normals) {
+            // Normale di faccia: parallela a un asse, quindi un componente vale ±1.
+            const float largest = std::max({std::abs(n.x), std::abs(n.y), std::abs(n.z)});
+            CHECK(near(largest, 1.0F));
+        }
 
         // Icosfera con due suddivisioni: 162 vertici, 320 triangoli, raggio 1.
         const render::MeshData sphere = render::loadOff(meshes / "sphere.off");

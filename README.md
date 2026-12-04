@@ -2,7 +2,7 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 03. Una tavola di prova con un pilastro e una sfera, colorati in base alle normali, vista da una camera che orbita attorno al centro con il mouse.
+**Stato:** tappa 04. Una tavola di prova con un pilastro e una sfera, illuminati con il modello di Phong da una luce direzionale, vista da una camera che orbita attorno al centro con il mouse.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
