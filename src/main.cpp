@@ -3,6 +3,7 @@
 
 #include <SFML/Window.hpp>
 
+#include <glm/common.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>
@@ -155,6 +156,22 @@ void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& dra
 
 // Ciclo principale. Separato da main perché shader e mesh vanno distrutti
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
+// PROVVISORIO (solo tappa 07): finché non ci sono le collisioni con i muri
+// (tappa 08, resolveWalls) la biglia attraverserebbe tutto e cadrebbe fuori.
+// Il bordo del livello è sempre di muri: la si ferma contro il suo lato interno.
+void keepInsideBorder(game::Ball& ball, const game::Level& level)
+{
+    const glm::vec2 low(1.0F + game::kBallRadius);
+    const glm::vec2 high(static_cast<float>(level.width) - 1.0F - game::kBallRadius,
+                         static_cast<float>(level.height) - 1.0F - game::kBallRadius);
+    for (int axis = 0; axis < 2; ++axis) {
+        if (ball.position[axis] < low[axis] || ball.position[axis] > high[axis]) {
+            ball.position[axis] = glm::clamp(ball.position[axis], low[axis], high[axis]);
+            ball.velocity[axis] = 0.0F;
+        }
+    }
+}
+
 void run(sf::Window& window)
 {
     const render::Shader shader(core::resourcePath("shaders/phong.vert"),
@@ -175,6 +192,7 @@ void run(sf::Window& window)
 
     HeldKeys keys;
     game::Tilt tilt;
+    game::Ball ball{.position = level.start};
     // Misura la durata di ogni frame: l'inclinazione varia a velocità costante
     // in secondi, non in frame, qualunque sia la frequenza dello schermo.
     sf::Clock frameClock;
@@ -216,6 +234,8 @@ void run(sf::Window& window)
         const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
         tilt = game::approachTilt(tilt, direction, dt);
         const glm::mat4 boardTransform = game::boardTransform(tilt);
+        game::stepBall(ball, tilt, dt);
+        keepInsideBorder(ball, level);
 
         // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();
@@ -229,12 +249,12 @@ void run(sf::Window& window)
 
         scene.draw(shader, level, boardTransform);
         // La biglia è figlia della tavola: stessa catena di trasformazioni,
-        // ferma sulla partenza e appoggiata al pavimento (centro a quota raggio).
+        // appoggiata al pavimento (centro a quota raggio) nella sua posizione 2D.
         render::drawObject(shader, sphere,
                            boardTransform * render::boardToLocal(level) *
                                glm::scale(glm::translate(glm::mat4(1.0F),
-                                                         glm::vec3(level.start.x, game::kBallRadius,
-                                                                   level.start.y)),
+                                                         glm::vec3(ball.position.x, game::kBallRadius,
+                                                                   ball.position.y)),
                                           glm::vec3(game::kBallRadius)),
                            kBallColor);
 
