@@ -12,6 +12,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 02 | Percorsi delle risorse, shader, mesh OFF sulla GPU | [tappa-02.md](tappe/tappa-02.md) |
 | 03 | Camera orbitante, proiezione prospettica, zoom, ridimensionamento | [tappa-03.md](tappe/tappa-03.md) |
 | 04 | Illuminazione di Phong con luce direzionale, cubo a normali di faccia | [tappa-04.md](tappe/tappa-04.md) |
+| 05 | Livelli da file di testo, labirinto statico come gerarchia di trasformazioni | [tappa-05.md](tappe/tappa-05.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.
