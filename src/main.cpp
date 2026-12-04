@@ -3,7 +3,6 @@
 
 #include <SFML/Window.hpp>
 
-#include <glm/common.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>
@@ -16,6 +15,7 @@
 #include "core/log.hpp"
 #include "core/paths.hpp"
 #include "game/ball.hpp"
+#include "game/collision.hpp"
 #include "game/level.hpp"
 #include "game/tilt.hpp"
 #include "input/controls.hpp"
@@ -156,22 +156,6 @@ void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& dra
 
 // Ciclo principale. Separato da main perché shader e mesh vanno distrutti
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
-// PROVVISORIO (solo tappa 07): finché non ci sono le collisioni con i muri
-// (tappa 08, resolveWalls) la biglia attraverserebbe tutto e cadrebbe fuori.
-// Il bordo del livello è sempre di muri: la si ferma contro il suo lato interno.
-void keepInsideBorder(game::Ball& ball, const game::Level& level)
-{
-    const glm::vec2 low(1.0F + game::kBallRadius);
-    const glm::vec2 high(static_cast<float>(level.width) - 1.0F - game::kBallRadius,
-                         static_cast<float>(level.height) - 1.0F - game::kBallRadius);
-    for (int axis = 0; axis < 2; ++axis) {
-        if (ball.position[axis] < low[axis] || ball.position[axis] > high[axis]) {
-            ball.position[axis] = glm::clamp(ball.position[axis], low[axis], high[axis]);
-            ball.velocity[axis] = 0.0F;
-        }
-    }
-}
-
 void run(sf::Window& window)
 {
     const render::Shader shader(core::resourcePath("shaders/phong.vert"),
@@ -234,8 +218,9 @@ void run(sf::Window& window)
         const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
         tilt = game::approachTilt(tilt, direction, dt);
         const glm::mat4 boardTransform = game::boardTransform(tilt);
-        game::stepBall(ball, tilt, dt);
-        keepInsideBorder(ball, level);
+        // Moto e collisioni a sotto-passi: anche un frame lungo (finestra
+        // trascinata) non fa attraversare i muri alla biglia.
+        game::advance(ball, tilt, level, dt);
 
         // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();

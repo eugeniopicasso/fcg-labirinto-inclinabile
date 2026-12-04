@@ -82,6 +82,7 @@ target_link_libraries(camera PUBLIC core glm::glm-header-only)
 # ---------------------------------------------------------------------------
 add_library(game STATIC
     src/game/ball.cpp
+    src/game/collision.cpp
     src/game/level.cpp
     src/game/tilt.cpp)
 target_link_libraries(game PUBLIC core glm::glm-header-only)
@@ -140,6 +141,7 @@ labirinto_test(test_paths core)
 labirinto_test(test_off meshdata)
 labirinto_test(test_camera camera)
 labirinto_test(test_ball game)
+labirinto_test(test_collision game)
 labirinto_test(test_level game)
 labirinto_test(test_tilt game input)
 # I test leggono le risorse vere dalla cartella dei sorgenti.
