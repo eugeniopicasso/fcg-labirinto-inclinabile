@@ -3,8 +3,10 @@
 
 #include <SFML/Window.hpp>
 
+#include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
 #include <glm/mat4x4.hpp>
+#include <glm/vec2.hpp>
 
 #include <exception>
 #include <optional>
@@ -12,7 +14,10 @@
 
 #include "core/log.hpp"
 #include "core/paths.hpp"
+#include "game/ball.hpp"
 #include "game/level.hpp"
+#include "game/tilt.hpp"
+#include "input/controls.hpp"
 #include "render/camera.hpp"
 #include "render/mesh.hpp"
 #include "render/scene.hpp"
@@ -37,6 +42,9 @@ std::string glString(GLenum name)
     return text ? text : "(non disponibile)";
 }
 
+// Colore della biglia: chiaro, perché si distingua da pavimento e muri.
+const glm::vec3 kBallColor(0.85F, 0.85F, 0.90F);
+
 // Sensibilità del trascinamento: gradi di rotazione per pixel.
 constexpr float kDegreesPerPixel = 0.3F;
 
@@ -46,6 +54,66 @@ struct Drag {
     bool active = false;
     sf::Vector2i last;
 };
+
+// Direzioni tenute premute (frecce o WASD). Si segue lo stato dei tasti con
+// gli eventi KeyPressed e KeyReleased invece di interrogare la tastiera.
+struct HeldKeys {
+    bool forward = false;
+    bool back = false;
+    bool left = false;
+    bool right = false;
+
+    // Direzione rispetto allo schermo: x verso destra, y in avanti.
+    glm::vec2 screenDirection() const
+    {
+        return {static_cast<float>(right) - static_cast<float>(left),
+                static_cast<float>(forward) - static_cast<float>(back)};
+    }
+};
+
+// Aggiorna i tasti tenuti premuti. Alla perdita del focus il rilascio di un
+// tasto non arriverebbe più alla finestra: si azzera tutto, così la tavola
+// non resta inclinata e torna piana da sola.
+void handleKeyEvent(const sf::Event& event, HeldKeys& keys)
+{
+    bool pressed = false;
+    sf::Keyboard::Scancode code{};
+    if (const auto* down = event.getIf<sf::Event::KeyPressed>()) {
+        pressed = true;
+        code = down->scancode;
+    } else if (const auto* up = event.getIf<sf::Event::KeyReleased>()) {
+        code = up->scancode;
+    } else {
+        if (event.is<sf::Event::FocusLost>()) {
+            keys = {};
+        }
+        return;
+    }
+
+    // Scancode: il tasto fisico, quindi WASD sta nella stessa posizione anche
+    // con tastiere non QWERTY.
+    using Scan = sf::Keyboard::Scan;
+    switch (code) {
+    case Scan::Up:
+    case Scan::W:
+        keys.forward = pressed;
+        break;
+    case Scan::Down:
+    case Scan::S:
+        keys.back = pressed;
+        break;
+    case Scan::Left:
+    case Scan::A:
+        keys.left = pressed;
+        break;
+    case Scan::Right:
+    case Scan::D:
+        keys.right = pressed;
+        break;
+    default:
+        break;
+    }
+}
 
 void setViewport(sf::Vector2u size)
 {
@@ -92,6 +160,7 @@ void run(sf::Window& window)
     const render::Shader shader(core::resourcePath("shaders/phong.vert"),
                                 core::resourcePath("shaders/phong.frag"));
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
+    const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
 
     // Il primo livello; dalla tappa 10 si passerà da un livello all'altro.
     const game::Level level = game::loadLevel(core::resourcePath("levels/level1.txt"));
@@ -104,9 +173,11 @@ void run(sf::Window& window)
     render::Camera camera;
     Drag drag;
 
-    // La tavola è ancora ferma: la sua trasformazione è l'identità. Dalla
-    // tappa 06 sarà l'inclinazione, applicata a tutti gli elementi insieme.
-    const glm::mat4 boardTransform(1.0F);
+    HeldKeys keys;
+    game::Tilt tilt;
+    // Misura la durata di ogni frame: l'inclinazione varia a velocità costante
+    // in secondi, non in frame, qualunque sia la frequenza dello schermo.
+    sf::Clock frameClock;
 
     // Luce direzionale solidale al mondo, alta e di lato: le facce verticali
     // rivolte verso di lei sono chiare, le altre più scure, e la differenza
@@ -127,15 +198,24 @@ void run(sf::Window& window)
         while (const std::optional event = window.pollEvent()) {
             if (event->is<sf::Event::Closed>()) {
                 running = false;
-            } else if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
-                // Scancode: il tasto fisico, indipendente dal layout di tastiera.
-                if (key->scancode == sf::Keyboard::Scan::Escape) {
-                    running = false;
-                }
-            } else {
-                handleCameraEvent(*event, camera, drag);
+                continue;
             }
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>();
+                key && key->scancode == sf::Keyboard::Scan::Escape) {
+                running = false;
+            }
+            // Lo stesso evento può interessare entrambi: FocusLost, per esempio,
+            // azzera i tasti e interrompe il trascinamento.
+            handleKeyEvent(*event, keys);
+            handleCameraEvent(*event, camera, drag);
         }
+
+        const float dt = frameClock.restart().asSeconds();
+        // I tasti sono relativi alla vista: si convertono in una direzione sulla
+        // tavola con la rotazione attuale della camera.
+        const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
+        tilt = game::approachTilt(tilt, direction, dt);
+        const glm::mat4 boardTransform = game::boardTransform(tilt);
 
         // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();
@@ -148,6 +228,15 @@ void run(sf::Window& window)
         shader.set("camera_position", camera.position());
 
         scene.draw(shader, level, boardTransform);
+        // La biglia è figlia della tavola: stessa catena di trasformazioni,
+        // ferma sulla partenza e appoggiata al pavimento (centro a quota raggio).
+        render::drawObject(shader, sphere,
+                           boardTransform * render::boardToLocal(level) *
+                               glm::scale(glm::translate(glm::mat4(1.0F),
+                                                         glm::vec3(level.start.x, game::kBallRadius,
+                                                                   level.start.y)),
+                                          glm::vec3(game::kBallRadius)),
+                           kBallColor);
 
         window.display();
     }

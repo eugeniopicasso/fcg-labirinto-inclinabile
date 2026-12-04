@@ -2,7 +2,7 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 05. Il primo livello, letto da `resources/levels/level1.txt`, è disegnato come labirinto statico (pavimento, muri, buche, arrivo) con l'illuminazione di Phong, visto da una camera che orbita attorno al centro con il mouse.
+**Stato:** tappa 06. Il primo livello, letto da `resources/levels/level1.txt`, è disegnato con l'illuminazione di Phong; la biglia sta ferma sulla partenza e la tavola si inclina con le frecce o WASD, rispetto alla vista. La camera orbita attorno al centro con il mouse.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
@@ -26,6 +26,7 @@ La build copia `resources/` accanto all'eseguibile; il programma la cerca a part
 |---|---|
 | Trascinamento col tasto sinistro | Ruota la camera attorno alla tavola (sempre sopra il pavimento) |
 | Rotella | Zoom |
+| Frecce / WASD | Inclinano la tavola rispetto alla vista (avanti = lontano da chi guarda); al rilascio torna piana |
 | `Esc` | Esce |
 
 ## Struttura
