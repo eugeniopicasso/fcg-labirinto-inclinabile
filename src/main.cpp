@@ -4,6 +4,8 @@
 #include <SFML/Window.hpp>
 
 #include <glm/ext/matrix_transform.hpp>
+#include <glm/geometric.hpp>
+#include <glm/gtc/matrix_inverse.hpp>
 
 #include <exception>
 #include <optional>
@@ -82,12 +84,24 @@ void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& dra
     }
 }
 
+// Disegna una mesh con la sua matrice di modello e il suo colore. La matrice
+// normale (inversa trasposta della parte 3x3) si calcola qui, una volta per
+// oggetto, invece che per ogni vertice nello shader.
+void drawObject(const render::Shader& shader, const render::Mesh& mesh, const glm::mat4& model,
+                const glm::vec3& color)
+{
+    shader.set("model", model);
+    shader.set("normal_matrix", glm::inverseTranspose(glm::mat3(model)));
+    shader.set("color", color);
+    mesh.draw();
+}
+
 // Ciclo principale. Separato da main perché shader e mesh vanno distrutti
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
 void run(sf::Window& window)
 {
-    const render::Shader shader(core::resourcePath("shaders/basic.vert"),
-                                core::resourcePath("shaders/basic.frag"));
+    const render::Shader shader(core::resourcePath("shaders/phong.vert"),
+                                core::resourcePath("shaders/phong.frag"));
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
     const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
 
@@ -110,6 +124,25 @@ void run(sf::Window& window)
     const glm::mat4 ball = glm::scale(glm::translate(identity, glm::vec3(0.0F, 0.3F, 3.5F)),
                                       glm::vec3(0.3F));
 
+    // Colori provvisori degli oggetti di prova.
+    const glm::vec3 boardColor(0.75F, 0.60F, 0.40F);
+    const glm::vec3 pillarColor(0.35F, 0.45F, 0.65F);
+    const glm::vec3 ballColor(0.80F, 0.20F, 0.20F);
+
+    // Luce direzionale solidale al mondo, alta e di lato: le facce verticali
+    // rivolte verso di lei sono chiare, le altre più scure, e la differenza
+    // resta la stessa comunque si giri la camera.
+    const glm::vec3 lightDirection = glm::normalize(glm::vec3(0.4F, 1.0F, 0.3F));
+    const glm::vec3 lightColor(1.0F);
+    const glm::vec3 ambientLight(0.25F);
+
+    // Valori costanti per tutta l'esecuzione: si inviano una volta sola,
+    // il programma li conserva finché non cambiano.
+    shader.use();
+    shader.set("light.direction", lightDirection);
+    shader.set("light.color", lightColor);
+    shader.set("light.ambient", ambientLight);
+
     bool running = true;
     while (running) {
         while (const std::optional event = window.pollEvent()) {
@@ -127,19 +160,17 @@ void run(sf::Window& window)
 
         // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();
-        const glm::mat4 viewProjection =
-            camera.projection(render::aspectRatio(size.x, size.y)) * camera.view();
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         shader.use();
-        shader.set("view_projection", viewProjection);
+        shader.set("view", camera.view());
+        shader.set("projection", camera.projection(render::aspectRatio(size.x, size.y)));
+        // Serve alla componente speculare, che dipende da dove si guarda.
+        shader.set("camera_position", camera.position());
 
-        shader.set("model", board);
-        cube.draw();
-        shader.set("model", pillar);
-        cube.draw();
-        shader.set("model", ball);
-        sphere.draw();
+        drawObject(shader, cube, board, boardColor);
+        drawObject(shader, cube, pillar, pillarColor);
+        drawObject(shader, sphere, ball, ballColor);
 
         window.display();
     }

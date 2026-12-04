@@ -11,6 +11,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 01 | Finestra, contesto OpenGL 4.1, ciclo eventi, logger, CI | [tappa-01.md](tappe/tappa-01.md) |
 | 02 | Percorsi delle risorse, shader, mesh OFF sulla GPU | [tappa-02.md](tappe/tappa-02.md) |
 | 03 | Camera orbitante, proiezione prospettica, zoom, ridimensionamento | [tappa-03.md](tappe/tappa-03.md) |
+| 04 | Illuminazione di Phong con luce direzionale, cubo a normali di faccia | [tappa-04.md](tappe/tappa-04.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.
@@ -26,7 +27,7 @@ Il codice, i test, gli script di build e la documentazione sono stati scritti co
 | `src/render/shader.cpp` | Laboratori 04-07, `hotshaders.hh` | Lettura dei file, compilazione, collegamento e log degli errori; senza ricaricamento a caldo né shader di riserva |
 | `src/render/mesh.cpp` | Laboratorio 07, `send_arrays_2a3f` | VBO interlacciato posizione/normale con due attributi; aggiunto l'EBO |
 | `src/render/camera.cpp` | Laboratorio 07, classe `Camera` di `03_multimeshes.cc` | Stessa composizione della vista, `v = tz * r` (rotazione, poi traslazione di −distanza); la trackball è sostituita da yaw e pitch, la matrice di proiezione scritta a mano da `glm::perspective` |
-| `resources/shaders/basic.*` | Laboratorio 07, `shader_normals.*` | Colore dalla normale |
+| `resources/shaders/phong.*` | Laboratorio 07, `shader_phong.*` | Phong per frammento nello spazio del mondo; luce direzionale invece che puntiforme, speculare solo sulle facce illuminate (fino alla tappa 03 c'era `basic.*`, da `shader_normals.*`) |
 
 ## Fonti
 - Slide e laboratori del corso di Fondamenti di Computer Grafica.
