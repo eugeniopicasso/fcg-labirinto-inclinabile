@@ -3,17 +3,15 @@
 
 #include <SFML/Window.hpp>
 
-#include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
-#include <glm/trigonometric.hpp>
 
-#include <algorithm>
 #include <exception>
 #include <optional>
 #include <string>
 
 #include "core/log.hpp"
 #include "core/paths.hpp"
+#include "render/camera.hpp"
 #include "render/mesh.hpp"
 #include "render/shader.hpp"
 
@@ -36,6 +34,54 @@ std::string glString(GLenum name)
     return text ? text : "(non disponibile)";
 }
 
+// Sensibilità del trascinamento: gradi di rotazione per pixel.
+constexpr float kDegreesPerPixel = 0.3F;
+
+// Stato del trascinamento col tasto sinistro: l'ultima posizione del mouse
+// serve a calcolare lo spostamento tra due eventi MouseMoved.
+struct Drag {
+    bool active = false;
+    sf::Vector2i last;
+};
+
+void setViewport(sf::Vector2u size)
+{
+    glViewport(0, 0, static_cast<GLsizei>(size.x), static_cast<GLsizei>(size.y));
+}
+
+// Un evento del mouse o della finestra che riguarda la camera.
+void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& drag)
+{
+    if (const auto* pressed = event.getIf<sf::Event::MouseButtonPressed>()) {
+        if (pressed->button == sf::Mouse::Button::Left) {
+            drag.active = true;
+            drag.last = pressed->position;
+        }
+    } else if (const auto* released = event.getIf<sf::Event::MouseButtonReleased>()) {
+        if (released->button == sf::Mouse::Button::Left) {
+            drag.active = false;
+        }
+    } else if (event.is<sf::Event::FocusLost>()) {
+        // Il rilascio del tasto fuori dalla finestra non arriva: si chiude qui.
+        drag.active = false;
+    } else if (const auto* moved = event.getIf<sf::Event::MouseMoved>()) {
+        if (drag.active) {
+            const sf::Vector2i delta = moved->position - drag.last;
+            drag.last = moved->position;
+            // Si "afferra" la scena: trascinando a destra ruota verso destra,
+            // trascinando in basso la si vede più dall'alto.
+            camera.orbit(-static_cast<float>(delta.x) * kDegreesPerPixel,
+                         static_cast<float>(delta.y) * kDegreesPerPixel);
+        }
+    } else if (const auto* wheel = event.getIf<sf::Event::MouseWheelScrolled>()) {
+        if (wheel->wheel == sf::Mouse::Wheel::Vertical) {
+            camera.zoom(wheel->delta);
+        }
+    } else if (const auto* resized = event.getIf<sf::Event::Resized>()) {
+        setViewport(resized->size);
+    }
+}
+
 // Ciclo principale. Separato da main perché shader e mesh vanno distrutti
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
 void run(sf::Window& window)
@@ -47,11 +93,22 @@ void run(sf::Window& window)
 
     glEnable(GL_DEPTH_TEST);
     glClearColor(0.10F, 0.12F, 0.16F, 1.0F);
+    setViewport(window.getSize());
 
-    // Vista fissa e provvisoria: la camera arriva nella tappa 03.
-    const glm::mat4 view = glm::lookAt(glm::vec3(0.0F, 1.5F, 4.0F), glm::vec3(0.0F),
-                                       glm::vec3(0.0F, 1.0F, 0.0F));
-    const sf::Clock clock;
+    render::Camera camera;
+    Drag drag;
+
+    // Scena provvisoria per provare la camera: una tavola 12 x 9 centrata
+    // nell'origine, un pilastro nell'angolo (+X, -Z) e una sfera sul lato +Z,
+    // così l'orientamento si riconosce da ogni punto di vista. Il cubo OFF ha
+    // lato 1 e la sfera raggio 1: la scala è direttamente la dimensione voluta.
+    const glm::mat4 identity(1.0F);
+    const glm::mat4 board = glm::scale(glm::translate(identity, glm::vec3(0.0F, -0.2F, 0.0F)),
+                                       glm::vec3(12.0F, 0.4F, 9.0F));
+    const glm::mat4 pillar = glm::scale(glm::translate(identity, glm::vec3(5.5F, 1.0F, -4.0F)),
+                                        glm::vec3(1.0F, 2.0F, 1.0F));
+    const glm::mat4 ball = glm::scale(glm::translate(identity, glm::vec3(0.0F, 0.3F, 3.5F)),
+                                      glm::vec3(0.3F));
 
     bool running = true;
     while (running) {
@@ -63,33 +120,25 @@ void run(sf::Window& window)
                 if (key->scancode == sf::Keyboard::Scan::Escape) {
                     running = false;
                 }
-            } else if (const auto* resized = event->getIf<sf::Event::Resized>()) {
-                glViewport(0, 0, static_cast<GLsizei>(resized->size.x),
-                           static_cast<GLsizei>(resized->size.y));
+            } else {
+                handleCameraEvent(*event, camera, drag);
             }
         }
 
-        // Proporzioni dalla finestra; max evita la divisione per zero con
-        // la finestra ridotta a icona (il caso completo è nella tappa 03).
+        // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();
-        const float aspect = static_cast<float>(size.x) / static_cast<float>(std::max(size.y, 1U));
-        const glm::mat4 projection = glm::perspective(glm::radians(45.0F), aspect, 0.1F, 100.0F);
-
-        // Rotazione lenta attorno a un asse obliquo, per vedere tutte le facce.
-        const float angle = clock.getElapsedTime().asSeconds() * glm::radians(40.0F);
-        const glm::vec3 axis = glm::normalize(glm::vec3(1.0F, 1.0F, 0.0F));
-        const glm::mat4 identity(1.0F);
+        const glm::mat4 viewProjection =
+            camera.projection(render::aspectRatio(size.x, size.y)) * camera.view();
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         shader.use();
-        shader.set("view_projection", projection * view);
+        shader.set("view_projection", viewProjection);
 
-        shader.set("model", glm::rotate(glm::translate(identity, glm::vec3(-1.0F, 0.0F, 0.0F)),
-                                        angle, axis));
+        shader.set("model", board);
         cube.draw();
-
-        shader.set("model", glm::scale(glm::translate(identity, glm::vec3(1.0F, 0.0F, 0.0F)),
-                                       glm::vec3(0.6F)));
+        shader.set("model", pillar);
+        cube.draw();
+        shader.set("model", ball);
         sphere.draw();
 
         window.display();

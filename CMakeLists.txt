@@ -72,6 +72,11 @@ add_library(meshdata STATIC
     src/render/off.cpp)
 target_link_libraries(meshdata PUBLIC core glm::glm-header-only)
 
+# Camera orbitante: anche lei solo GLM, testabile senza contesto OpenGL.
+add_library(camera STATIC
+    src/render/camera.cpp)
+target_link_libraries(camera PUBLIC core glm::glm-header-only)
+
 # ---------------------------------------------------------------------------
 # render: shader e mesh sulla GPU, più l'implementazione del loader glad.
 # ---------------------------------------------------------------------------
@@ -79,7 +84,7 @@ add_library(render STATIC
     src/render/glad.cpp
     src/render/shader.cpp
     src/render/mesh.cpp)
-target_link_libraries(render PUBLIC meshdata glad OpenGL::GL)
+target_link_libraries(render PUBLIC meshdata camera glad OpenGL::GL)
 
 # ---------------------------------------------------------------------------
 # Eseguibile del gioco.
@@ -117,5 +122,6 @@ endfunction()
 labirinto_test(test_log core)
 labirinto_test(test_paths core)
 labirinto_test(test_off meshdata)
+labirinto_test(test_camera camera)
 # Il test legge le mesh vere dalla cartella dei sorgenti.
 target_compile_definitions(test_off PRIVATE LABIRINTO_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/resources")
