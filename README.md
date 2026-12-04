@@ -2,7 +2,7 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 02. La finestra mostra un cubo che ruota e una sfera, colorati in base alle normali; shader e mesh si leggono da `resources/`.
+**Stato:** tappa 03. Una tavola di prova con un pilastro e una sfera, colorati in base alle normali, vista da una camera che orbita attorno al centro con il mouse.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
@@ -24,12 +24,14 @@ La build copia `resources/` accanto all'eseguibile; il programma la cerca a part
 ## Comandi
 | Tasto | Azione |
 |---|---|
+| Trascinamento col tasto sinistro | Ruota la camera attorno alla tavola (sempre sopra il pavimento) |
+| Rotella | Zoom |
 | `Esc` | Esce |
 
 ## Struttura
 ```
 src/core/        funzioni comuni (logger, percorsi delle risorse)
-src/render/      shader, mesh sulla GPU, lettura dei file OFF, loader glad
+src/render/      shader, mesh sulla GPU, lettura dei file OFF, camera, loader glad
 src/main.cpp     finestra, contesto OpenGL, ciclo degli eventi
 resources/       shader GLSL e mesh OFF, copiati accanto all'eseguibile
 tools/           generatore dell'icosfera (resources/meshes/sphere.off)
