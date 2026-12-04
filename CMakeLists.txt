@@ -81,8 +81,15 @@ target_link_libraries(camera PUBLIC core glm::glm-header-only)
 # game: logica di gioco, solo GLM e standard library, quindi testabile.
 # ---------------------------------------------------------------------------
 add_library(game STATIC
-    src/game/level.cpp)
+    src/game/level.cpp
+    src/game/tilt.cpp)
 target_link_libraries(game PUBLIC core glm::glm-header-only)
+
+# input: dai tasti premuti alla direzione sulla tavola. Solo GLM, testabile;
+# la lettura degli eventi SFML resta in main.
+add_library(input STATIC
+    src/input/controls.cpp)
+target_link_libraries(input PUBLIC core glm::glm-header-only)
 
 # ---------------------------------------------------------------------------
 # render: shader e mesh sulla GPU, più l'implementazione del loader glad.
@@ -99,7 +106,7 @@ target_link_libraries(render PUBLIC meshdata camera game glad OpenGL::GL)
 # ---------------------------------------------------------------------------
 add_executable(labirinto src/main.cpp)
 # core, glad e OpenGL arrivano da render come dipendenze pubbliche.
-target_link_libraries(labirinto PRIVATE render SFML::Window)
+target_link_libraries(labirinto PRIVATE render input SFML::Window)
 
 # Le risorse vengono copiate accanto all'eseguibile a ogni build (solo i file
 # cambiati), così una modifica a uno shader non richiede di ricollegare.
@@ -132,6 +139,7 @@ labirinto_test(test_paths core)
 labirinto_test(test_off meshdata)
 labirinto_test(test_camera camera)
 labirinto_test(test_level game)
+labirinto_test(test_tilt game input)
 # I test leggono le risorse vere dalla cartella dei sorgenti.
 target_compile_definitions(test_off PRIVATE LABIRINTO_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/resources")
 target_compile_definitions(test_level PRIVATE LABIRINTO_RESOURCES_DIR="${CMAKE_SOURCE_DIR}/resources")

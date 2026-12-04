@@ -85,7 +85,7 @@ void Scene::draw(const Shader& shader, const game::Level& level, const glm::mat4
             }
             case game::Cell::Floor:
             case game::Cell::Start:
-                break; // basta il pavimento; sulla partenza arriva la biglia (tappa 06)
+                break; // basta il pavimento; la biglia si disegna a parte
             }
         }
     }
