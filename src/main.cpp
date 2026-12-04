@@ -3,9 +3,8 @@
 
 #include <SFML/Window.hpp>
 
-#include <glm/ext/matrix_transform.hpp>
 #include <glm/geometric.hpp>
-#include <glm/gtc/matrix_inverse.hpp>
+#include <glm/mat4x4.hpp>
 
 #include <exception>
 #include <optional>
@@ -13,8 +12,10 @@
 
 #include "core/log.hpp"
 #include "core/paths.hpp"
+#include "game/level.hpp"
 #include "render/camera.hpp"
 #include "render/mesh.hpp"
+#include "render/scene.hpp"
 #include "render/shader.hpp"
 
 namespace {
@@ -84,18 +85,6 @@ void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& dra
     }
 }
 
-// Disegna una mesh con la sua matrice di modello e il suo colore. La matrice
-// normale (inversa trasposta della parte 3x3) si calcola qui, una volta per
-// oggetto, invece che per ogni vertice nello shader.
-void drawObject(const render::Shader& shader, const render::Mesh& mesh, const glm::mat4& model,
-                const glm::vec3& color)
-{
-    shader.set("model", model);
-    shader.set("normal_matrix", glm::inverseTranspose(glm::mat3(model)));
-    shader.set("color", color);
-    mesh.draw();
-}
-
 // Ciclo principale. Separato da main perché shader e mesh vanno distrutti
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
 void run(sf::Window& window)
@@ -103,7 +92,10 @@ void run(sf::Window& window)
     const render::Shader shader(core::resourcePath("shaders/phong.vert"),
                                 core::resourcePath("shaders/phong.frag"));
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
-    const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
+
+    // Il primo livello; dalla tappa 10 si passerà da un livello all'altro.
+    const game::Level level = game::loadLevel(core::resourcePath("levels/level1.txt"));
+    const render::Scene scene(cube);
 
     glEnable(GL_DEPTH_TEST);
     glClearColor(0.10F, 0.12F, 0.16F, 1.0F);
@@ -112,22 +104,9 @@ void run(sf::Window& window)
     render::Camera camera;
     Drag drag;
 
-    // Scena provvisoria per provare la camera: una tavola 12 x 9 centrata
-    // nell'origine, un pilastro nell'angolo (+X, -Z) e una sfera sul lato +Z,
-    // così l'orientamento si riconosce da ogni punto di vista. Il cubo OFF ha
-    // lato 1 e la sfera raggio 1: la scala è direttamente la dimensione voluta.
-    const glm::mat4 identity(1.0F);
-    const glm::mat4 board = glm::scale(glm::translate(identity, glm::vec3(0.0F, -0.2F, 0.0F)),
-                                       glm::vec3(12.0F, 0.4F, 9.0F));
-    const glm::mat4 pillar = glm::scale(glm::translate(identity, glm::vec3(5.5F, 1.0F, -4.0F)),
-                                        glm::vec3(1.0F, 2.0F, 1.0F));
-    const glm::mat4 ball = glm::scale(glm::translate(identity, glm::vec3(0.0F, 0.3F, 3.5F)),
-                                      glm::vec3(0.3F));
-
-    // Colori provvisori degli oggetti di prova.
-    const glm::vec3 boardColor(0.75F, 0.60F, 0.40F);
-    const glm::vec3 pillarColor(0.35F, 0.45F, 0.65F);
-    const glm::vec3 ballColor(0.80F, 0.20F, 0.20F);
+    // La tavola è ancora ferma: la sua trasformazione è l'identità. Dalla
+    // tappa 06 sarà l'inclinazione, applicata a tutti gli elementi insieme.
+    const glm::mat4 boardTransform(1.0F);
 
     // Luce direzionale solidale al mondo, alta e di lato: le facce verticali
     // rivolte verso di lei sono chiare, le altre più scure, e la differenza
@@ -168,9 +147,7 @@ void run(sf::Window& window)
         // Serve alla componente speculare, che dipende da dove si guarda.
         shader.set("camera_position", camera.position());
 
-        drawObject(shader, cube, board, boardColor);
-        drawObject(shader, cube, pillar, pillarColor);
-        drawObject(shader, sphere, ball, ballColor);
+        scene.draw(shader, level, boardTransform);
 
         window.display();
     }
@@ -232,8 +209,8 @@ int main(int argc, char* argv[])
 
     log(LogLevel::Info, "risorse in " + core::resourcePath("").string());
 
-    // Un errore nelle risorse (file mancante, shader che non compila) si
-    // segnala nel log e chiude il programma con codice 1, senza crash.
+    // Un errore nelle risorse (file mancante, shader che non compila, livello
+    // errato) si segnala nel log e chiude il programma con codice 1, senza crash.
     try {
         run(window);
     } catch (const std::exception& error) {
