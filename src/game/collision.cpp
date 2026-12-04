@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cmath>
 
 #include <glm/common.hpp>
@@ -11,25 +12,41 @@ namespace game {
 
 namespace {
 
-// Un muro che tocca la biglia: il punto del suo quadrato più vicino al centro.
-struct Contact {
-    glm::vec2 closest{0.0F};
-    float distance = 0.0F;
-};
+// Il vicinato 3x3 di resolveWalls basta solo se la biglia è più piccola di
+// mezza cella; la stessa condizione garantisce che passi nei corridoi.
+static_assert(kBallRadius < 0.5F, "la biglia deve stare in un corridoio largo una cella");
 
-// Normale d'uscita quando il centro è dentro il quadrato (distanza nulla): si
-// esce dal lato più vicino. Con i sotto-passi di advance non accade; resta per
-// una biglia posta dentro un muro da chi chiama.
-glm::vec2 insideNormal(glm::vec2 p, glm::vec2 lo, glm::vec2 hi, glm::vec2& exitPoint)
+// Normale d'uscita quando il centro è dentro il quadrato della cella (c, r),
+// dove la distanza nulla non definisce una direzione: si esce dal lato più
+// vicino fra quelli che danno su una cella libera, così la spinta non porta la
+// biglia dentro il muro accanto. Con i sotto-passi di advance non accade; serve
+// per una biglia posta dentro un muro da chi chiama.
+glm::vec2 insideNormal(glm::vec2 p, int c, int r, const Level& level, glm::vec2& exitPoint)
 {
-    const std::array<float, 4> gaps = {p.x - lo.x, hi.x - p.x, p.y - lo.y, hi.y - p.y};
-    const auto side = std::min_element(gaps.begin(), gaps.end()) - gaps.begin();
-    switch (side) {
-    case 0: exitPoint = {lo.x, p.y}; return {-1.0F, 0.0F};
-    case 1: exitPoint = {hi.x, p.y}; return {1.0F, 0.0F};
-    case 2: exitPoint = {p.x, lo.y}; return {0.0F, -1.0F};
-    default: exitPoint = {p.x, hi.y}; return {0.0F, 1.0F};
+    const glm::vec2 lo(static_cast<float>(c), static_cast<float>(r));
+    const glm::vec2 hi = lo + 1.0F;
+    struct Side {
+        float gap;
+        bool open;
+        glm::vec2 normal;
+        glm::vec2 exit;
+    };
+    const std::array<Side, 4> sides = {{
+        {p.x - lo.x, level.at(c - 1, r) != Cell::Wall, {-1.0F, 0.0F}, {lo.x, p.y}},
+        {hi.x - p.x, level.at(c + 1, r) != Cell::Wall, {1.0F, 0.0F}, {hi.x, p.y}},
+        {p.y - lo.y, level.at(c, r - 1) != Cell::Wall, {0.0F, -1.0F}, {p.x, lo.y}},
+        {hi.y - p.y, level.at(c, r + 1) != Cell::Wall, {0.0F, 1.0F}, {p.x, hi.y}},
+    }};
+    // Un lato libero batte sempre uno chiuso; a parità, vince il più vicino.
+    // Se sono tutti chiusi (biglia sepolta nel muro) resta il più vicino.
+    const Side* best = &sides[0];
+    for (const Side& side : sides) {
+        if (side.open != best->open ? side.open : side.gap < best->gap) {
+            best = &side;
+        }
     }
+    exitPoint = best->exit;
+    return best->normal;
 }
 
 } // namespace
@@ -78,7 +95,9 @@ void resolveWalls(Ball& ball, const Level& level)
         }
 
         // Cerchio contro rettangolo: la normale va dal punto più vicino al centro.
-        const glm::vec2 normal = distance > 0.0F ? offset / distance : insideNormal(ball.position, lo, hi, closest);
+        const glm::vec2 normal = distance > 0.0F
+                                     ? offset / distance
+                                     : insideNormal(ball.position, candidates[i].c, candidates[i].r, level, closest);
         ball.position = closest + normal * kBallRadius;
 
         // Urto smorzato: si riflette solo la componente normale diretta verso il
@@ -92,17 +111,26 @@ void resolveWalls(Ball& ball, const Level& level)
 
 void advance(Ball& ball, const Tilt& tilt, const Level& level, float dt)
 {
+    // Un dt nullo, negativo o non numerico (NaN, infinito) non fa avanzare
+    // nulla: va escluso prima dei calcoli, perché convertire un NaN in int per
+    // contare i sotto-passi sarebbe comportamento indefinito.
+    if (!std::isfinite(dt) || dt <= 0.0F) {
+        return;
+    }
     // Un frame lunghissimo (finestra trascinata, pausa del debugger) non deve
     // far saltare la simulazione: oltre kMaxFrame il gioco rallenta e basta.
-    dt = std::clamp(dt, 0.0F, kMaxFrame);
+    dt = std::min(dt, kMaxFrame);
 
     // Sotto-passi di durata al più kMaxStep, e anche abbastanza brevi che in
-    // ciascuno la biglia percorra meno di mezzo raggio: il centro non entra mai
-    // in un muro, quindi non lo può attraversare (niente tunneling).
+    // ciascuno la biglia percorra circa mezzo raggio al massimo (si usa la
+    // velocità di inizio frame, che in 0.1 s cresce di poco): il centro non entra
+    // in un muro, quindi non lo può attraversare (niente tunneling). In partita
+    // la biglia non supera ~2.4 celle/s e decide kMaxStep; il limite sullo
+    // spazio è una difesa per velocità più alte.
     const float speed = glm::length(ball.velocity);
     const float byTime = std::ceil(dt / kMaxStep);
     const float bySpace = std::ceil(speed * dt / (0.5F * kBallRadius));
-    // Tetto di sicurezza contro velocità assurde (un bug altrove, un NaN).
+    // Tetto di sicurezza contro velocità assurde (un bug altrove).
     const int steps = static_cast<int>(std::min(std::max({byTime, bySpace, 1.0F}), 10000.0F));
     const float h = dt / static_cast<float>(steps);
 

@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <sstream>
 
 #include <glm/glm.hpp>
@@ -116,7 +117,9 @@ void testLongFrameIsClamped()
     game::Ball ball{.position = {1.5F, 1.5F}, .velocity = {1.0F, 0.0F}};
     game::advance(ball, game::Tilt{}, level, 2.0F);
     const float expected = 1.5F + (1.0F - std::exp(-game::kFriction * game::kMaxFrame)) / game::kFriction;
-    CHECK(near(ball.position.x, expected, 1e-3F));
+    // Tolleranza larga: lo scarto fra la somma a sotto-passi e l'integrale esatto
+    // dipende da kMaxStep; senza troncamento l'errore sarebbe oltre 0.5.
+    CHECK(near(ball.position.x, expected, 5e-3F));
 }
 
 void testFastBallDoesNotTunnel()
@@ -134,6 +137,48 @@ void testFastBallDoesNotTunnel()
     }
 }
 
+void testConcaveCornerTouchesTwoWalls()
+{
+    const game::Level level = testLevel();
+    // Angolo interno in (1, 1): la biglia tocca il muro in alto e quello a
+    // sinistra insieme, va spinta fuori e riflessa su entrambi gli assi.
+    game::Ball ball{.position = {1.25F, 1.25F}, .velocity = {-1.0F, -1.0F}};
+    game::resolveWalls(ball, level);
+    CHECK(near(ball.position.x, 1.0F + game::kBallRadius));
+    CHECK(near(ball.position.y, 1.0F + game::kBallRadius));
+    CHECK(near(ball.velocity.x, game::kRestitution));
+    CHECK(near(ball.velocity.y, game::kRestitution));
+}
+
+void testCentreInsideWallExitsTowardFloor()
+{
+    const game::Level level = testLevel();
+    // Centro dentro il muro in basso, cella (3, 4), più vicino al lato inferiore:
+    // oltre quel lato c'è solo muro (fuori griglia), a destra e a sinistra
+    // altri muri. L'unica uscita è verso l'alto, sul pavimento della riga 3.
+    game::Ball ball{.position = {3.5F, 4.6F}, .velocity = {0.0F, 1.0F}};
+    game::resolveWalls(ball, level);
+    CHECK(near(ball.position.x, 3.5F));
+    CHECK(near(ball.position.y, 4.0F - game::kBallRadius));
+    CHECK(distanceToWalls(ball, level) >= game::kBallRadius - 1e-4F);
+    CHECK(near(ball.velocity.y, -game::kRestitution));
+}
+
+void testInvalidDtLeavesBallUnchanged()
+{
+    const game::Level level = testLevel();
+    // Un dt nullo, negativo o non numerico non deve muovere la biglia né
+    // renderne lo stato non finito.
+    const float bad[] = {0.0F, -1.0F, std::numeric_limits<float>::quiet_NaN(),
+                         std::numeric_limits<float>::infinity()};
+    for (const float dt : bad) {
+        game::Ball ball{.position = {1.5F, 1.5F}, .velocity = {1.0F, 0.0F}};
+        game::advance(ball, game::Tilt{.x = glm::radians(5.0F)}, level, dt);
+        CHECK(ball.position == glm::vec2(1.5F, 1.5F));
+        CHECK(ball.velocity == glm::vec2(1.0F, 0.0F));
+    }
+}
+
 } // namespace
 
 int main()
@@ -145,5 +190,8 @@ int main()
     testRollingAlongWallWithAdvance();
     testLongFrameIsClamped();
     testFastBallDoesNotTunnel();
+    testConcaveCornerTouchesTwoWalls();
+    testCentreInsideWallExitsTowardFloor();
+    testInvalidDtLeavesBallUnchanged();
     return checkResult();
 }

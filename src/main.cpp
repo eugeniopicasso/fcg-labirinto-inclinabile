@@ -8,6 +8,7 @@
 #include <glm/mat4x4.hpp>
 #include <glm/vec2.hpp>
 
+#include <algorithm>
 #include <exception>
 #include <optional>
 #include <string>
@@ -212,7 +213,9 @@ void run(sf::Window& window)
             handleCameraEvent(*event, camera, drag);
         }
 
-        const float dt = frameClock.restart().asSeconds();
+        // Troncato come in advance: dopo un blocco lungo (finestra trascinata)
+        // inclinazione e fisica avanzano dello stesso tempo, non l'una di più.
+        const float dt = std::min(frameClock.restart().asSeconds(), game::kMaxFrame);
         // I tasti sono relativi alla vista: si convertono in una direzione sulla
         // tavola con la rotazione attuale della camera.
         const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
