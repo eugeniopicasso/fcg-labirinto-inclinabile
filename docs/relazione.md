@@ -18,6 +18,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 08 | Collisioni cerchio-quadrato con i muri, rimbalzo smorzato, sotto-passi contro il tunneling | [tappa-08.md](tappe/tappa-08.md) |
 | 09 | Buche e arrivo, stato della partita (`Session`), ripartenza col tasto R | [tappa-09.md](tappe/tappa-09.md) |
 | 10 | Partita completa: tre livelli, tempo totale, pausa, titolo della finestra | [tappa-10.md](tappe/tappa-10.md) |
+| 11 | Modelli di shading flat, Gouraud e Phong, scelti con i tasti 1, 2, 3 | [tappa-11.md](tappe/tappa-11.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.
@@ -34,6 +35,8 @@ Il codice, i test, gli script di build e la documentazione sono stati scritti co
 | `src/render/mesh.cpp` | Laboratorio 07, `send_arrays_2a3f` | VBO interlacciato posizione/normale con due attributi; aggiunto l'EBO |
 | `src/render/camera.cpp` | Laboratorio 07, classe `Camera` di `03_multimeshes.cc` | Stessa composizione della vista, `v = tz * r` (rotazione, poi traslazione di −distanza); la trackball è sostituita da yaw e pitch, la matrice di proiezione scritta a mano da `glm::perspective` |
 | `resources/shaders/phong.*` | Laboratorio 07, `shader_phong.*` | Phong per frammento nello spazio del mondo; luce direzionale invece che puntiforme, speculare solo sulle facce illuminate (fino alla tappa 03 c'era `basic.*`, da `shader_normals.*`) |
+| `resources/shaders/flat.*` | Laboratorio 07, `shader_flat.*` | Normale del triangolo da `cross(dFdx, dFdy)` della posizione; stessa luce e stesso materiale di `phong.frag` |
+| `resources/shaders/gouraud.*` | Laboratorio 07, `shader_gouraud.*` | Illuminazione per vertice e colore interpolato; posizione e normale portate nello spazio del mondo con `model` e matrice normale |
 
 ## Fonti
 - Slide e laboratori del corso di Fondamenti di Computer Grafica.

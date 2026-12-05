@@ -9,6 +9,8 @@
 #include <glm/vec2.hpp>
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <exception>
 #include <optional>
 #include <string>
@@ -49,6 +51,28 @@ std::string glString(GLenum name)
 
 // Colore della biglia: chiaro, perché si distingua da pavimento e muri.
 const glm::vec3 kBallColor(0.85F, 0.85F, 0.90F);
+
+// Modelli di shading, nell'ordine dei tasti 1, 2, 3. Ogni modello è una
+// coppia di shader con la stessa interfaccia di uniform: cambiare modello è
+// solo scegliere quale programma usare.
+constexpr std::array<const char*, 3> kShadingNames{"Flat", "Gouraud", "Phong"};
+constexpr std::size_t kDefaultShading = 2; // Phong
+
+// Indice del modello scelto con i tasti 1, 2, 3, o nessuno per un altro tasto.
+std::optional<std::size_t> shadingForKey(sf::Keyboard::Scancode code)
+{
+    using Scan = sf::Keyboard::Scan;
+    switch (code) {
+    case Scan::Num1:
+        return 0;
+    case Scan::Num2:
+        return 1;
+    case Scan::Num3:
+        return 2;
+    default:
+        return std::nullopt;
+    }
+}
 
 // Sensibilità del trascinamento: gradi di rotazione per pixel.
 constexpr float kDegreesPerPixel = 0.3F;
@@ -162,8 +186,15 @@ void handleCameraEvent(const sf::Event& event, render::Camera& camera, Drag& dra
 // mentre il contesto OpenGL è ancora valido, cioè prima della finestra.
 void run(sf::Window& window)
 {
-    const render::Shader shader(core::resourcePath("shaders/phong.vert"),
-                                core::resourcePath("shaders/phong.frag"));
+    // Si compilano tutti all'avvio: un errore in uno shader si scopre subito
+    // e il cambio di modello durante il gioco non ha ritardi.
+    const auto loadShader = [](const char* stem) {
+        const std::string base = std::string("shaders/") + stem;
+        return render::Shader(core::resourcePath(base + ".vert"), core::resourcePath(base + ".frag"));
+    };
+    const std::array<render::Shader, 3> shaders{loadShader("flat"), loadShader("gouraud"),
+                                                loadShader("phong")};
+    std::size_t shading = kDefaultShading;
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
     const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
 
@@ -200,12 +231,15 @@ void run(sf::Window& window)
     const glm::vec3 lightColor(1.0F);
     const glm::vec3 ambientLight(0.25F);
 
-    // Valori costanti per tutta l'esecuzione: si inviano una volta sola,
-    // il programma li conserva finché non cambiano.
-    shader.use();
-    shader.set("light.direction", lightDirection);
-    shader.set("light.color", lightColor);
-    shader.set("light.ambient", ambientLight);
+    // Valori costanti per tutta l'esecuzione: si inviano una volta sola a
+    // ogni programma, che li conserva finché non cambiano. Gli uniform sono
+    // dello stato del singolo programma, non condivisi tra programmi.
+    for (const render::Shader& shader : shaders) {
+        shader.use();
+        shader.set("light.direction", lightDirection);
+        shader.set("light.color", lightColor);
+        shader.set("light.ambient", ambientLight);
+    }
 
     bool running = true;
     while (running) {
@@ -225,6 +259,11 @@ void run(sf::Window& window)
             if (const auto* key = event->getIf<sf::Event::KeyPressed>();
                 key && key->scancode == sf::Keyboard::Scan::P) {
                 session.togglePause();
+            }
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>()) {
+                if (const std::optional chosen = shadingForKey(key->scancode)) {
+                    shading = *chosen;
+                }
             }
             // Lo stesso evento può interessare entrambi: FocusLost, per esempio,
             // azzera i tasti e interrompe il trascinamento.
@@ -246,7 +285,7 @@ void run(sf::Window& window)
         }
         // Dopo R a partita completata si potrà completarla di nuovo.
         finishLogged = completed;
-        if (std::string next = game::windowTitle(session); next != title) {
+        if (std::string next = game::windowTitle(session) + " - " + kShadingNames[shading]; next != title) {
             title = std::move(next);
             window.setTitle(title);
         }
@@ -258,6 +297,9 @@ void run(sf::Window& window)
         const sf::Vector2u size = window.getSize();
 
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        // Le matrici di vista e proiezione cambiano a ogni frame: si inviano
+        // solo al programma attivo, l'unico che disegna.
+        const render::Shader& shader = shaders[shading];
         shader.use();
         shader.set("view", camera.view());
         shader.set("projection", camera.projection(render::aspectRatio(size.x, size.y)));
