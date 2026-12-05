@@ -2,7 +2,7 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 08. Il primo livello, letto da `resources/levels/level1.txt`, è disegnato con l'illuminazione di Phong; la tavola si inclina con le frecce o WASD, rispetto alla vista, e la biglia rotola verso il lato abbassato, rallentata dall'attrito, rimbalza contro i muri e vi scorre lungo. Buche e arrivo arrivano nella tappa 09. La camera orbita attorno al centro con il mouse.
+**Stato:** tappa 09. Il primo livello, letto da `resources/levels/level1.txt`, è disegnato con l'illuminazione di Phong; la tavola si inclina con le frecce o WASD, rispetto alla vista, e la biglia rotola verso il lato abbassato, rallentata dall'attrito, rimbalza contro i muri e vi scorre lungo. Se il centro della biglia entra in una buca il livello ricomincia; sull'arrivo la partita finisce (i tre livelli arrivano con la tappa 10). La camera orbita attorno al centro con il mouse.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
@@ -27,14 +27,17 @@ La build copia `resources/` accanto all'eseguibile; il programma la cerca a part
 | Trascinamento col tasto sinistro | Ruota la camera attorno alla tavola (sempre sopra il pavimento) |
 | Rotella | Zoom |
 | Frecce / WASD | Inclinano la tavola rispetto alla vista (avanti = lontano da chi guarda); al rilascio torna piana |
+| `R` | Ricomincia il livello |
 | `Esc` | Esce |
 
 ## Struttura
 ```
 src/core/        funzioni comuni (logger, percorsi delle risorse)
+src/game/        logica senza grafica: livelli, inclinazione, biglia, collisioni, regole, partita
+src/input/       tasti relativi alla vista convertiti in direzioni sulla tavola
 src/render/      shader, mesh sulla GPU, lettura dei file OFF, camera, loader glad
 src/main.cpp     finestra, contesto OpenGL, ciclo degli eventi
-resources/       shader GLSL e mesh OFF, copiati accanto all'eseguibile
+resources/       shader GLSL, mesh OFF e livelli, copiati accanto all'eseguibile
 tools/           generatore dell'icosfera (resources/meshes/sphere.off)
 tests/           test eseguiti con CTest (macro CHECK propria)
 external/glad/   loader OpenGL generato con glad (gl:core=4.1, header-only)

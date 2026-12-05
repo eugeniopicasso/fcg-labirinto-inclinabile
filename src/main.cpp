@@ -18,6 +18,7 @@
 #include "game/ball.hpp"
 #include "game/collision.hpp"
 #include "game/level.hpp"
+#include "game/session.hpp"
 #include "game/tilt.hpp"
 #include "input/controls.hpp"
 #include "render/camera.hpp"
@@ -164,8 +165,8 @@ void run(sf::Window& window)
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
     const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
 
-    // Il primo livello; dalla tappa 10 si passerà da un livello all'altro.
-    const game::Level level = game::loadLevel(core::resourcePath("levels/level1.txt"));
+    // Per ora un solo livello: i tre livelli arrivano con la tappa 10.
+    game::Session session({game::loadLevel(core::resourcePath("levels/level1.txt"))});
     const render::Scene scene(cube);
 
     glEnable(GL_DEPTH_TEST);
@@ -176,8 +177,8 @@ void run(sf::Window& window)
     Drag drag;
 
     HeldKeys keys;
-    game::Tilt tilt;
-    game::Ball ball{.position = level.start};
+    // Per scrivere nel log una volta sola che la partita è finita.
+    bool finishLogged = false;
     // Misura la durata di ogni frame: l'inclinazione varia a velocità costante
     // in secondi, non in frame, qualunque sia la frequenza dello schermo.
     sf::Clock frameClock;
@@ -207,6 +208,10 @@ void run(sf::Window& window)
                 key && key->scancode == sf::Keyboard::Scan::Escape) {
                 running = false;
             }
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>();
+                key && key->scancode == sf::Keyboard::Scan::R) {
+                session.restartLevel();
+            }
             // Lo stesso evento può interessare entrambi: FocusLost, per esempio,
             // azzera i tasti e interrompe il trascinamento.
             handleKeyEvent(*event, keys);
@@ -219,11 +224,15 @@ void run(sf::Window& window)
         // I tasti sono relativi alla vista: si convertono in una direzione sulla
         // tavola con la rotazione attuale della camera.
         const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
-        tilt = game::approachTilt(tilt, direction, dt);
-        const glm::mat4 boardTransform = game::boardTransform(tilt);
-        // Moto e collisioni a sotto-passi: anche un frame lungo (finestra
-        // trascinata) non fa attraversare i muri alla biglia.
-        game::advance(ball, tilt, level, dt);
+        // Inclinazione, moto con collisioni, buche e arrivo: tutto nella sessione.
+        session.update(direction, dt);
+        if (session.finished() && !finishLogged) {
+            core::log(core::LogLevel::Info, "arrivo raggiunto: partita completata");
+            finishLogged = true;
+        }
+        const game::Level& level = session.level();
+        const game::Ball& ball = session.ball();
+        const glm::mat4 boardTransform = game::boardTransform(session.tilt());
 
         // aspectRatio vale 1 con la finestra ridotta a icona (altezza 0).
         const sf::Vector2u size = window.getSize();
