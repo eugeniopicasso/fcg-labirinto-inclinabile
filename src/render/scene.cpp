@@ -3,6 +3,8 @@
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/matrix_inverse.hpp>
 
+#include "game/rules.hpp"
+
 namespace render {
 
 namespace {
@@ -10,7 +12,6 @@ namespace {
 // Dimensioni in unità di cella (una cella è lunga 1).
 constexpr float kFloorThickness = 0.2F;
 constexpr float kWallHeight = 0.6F;   // il doppio del raggio della biglia
-constexpr float kMarkerSize = 0.7F;   // lato del quadrato: il diametro della buca
 constexpr float kMarkerHeight = 0.02F;
 // I quadrati sporgono appena dal pavimento: se fossero alla stessa quota le
 // due facce sovrapposte lotterebbero nello z-buffer (z-fighting).
@@ -75,11 +76,14 @@ void Scene::draw(const Shader& shader, const game::Level& level, const glm::mat4
                 break;
             case game::Cell::Hole:
             case game::Cell::Goal: {
-                const glm::vec3& color =
-                    level.at(c, r) == game::Cell::Hole ? kHoleColor : kGoalColor;
+                const bool hole = level.at(c, r) == game::Cell::Hole;
+                const glm::vec3& color = hole ? kHoleColor : kGoalColor;
+                // Il lato del quadrato è il diametro usato dalle regole: ciò che
+                // si vede coincide con la zona in cui la biglia cade o arriva.
+                const float size = 2.0F * (hole ? game::kHoleRadius : game::kGoalRadius);
                 drawObject(shader, cube_,
                            parent * box({x, kMarkerLift + 0.5F * kMarkerHeight, z},
-                                        {kMarkerSize, kMarkerHeight, kMarkerSize}),
+                                        {size, kMarkerHeight, size}),
                            color);
                 break;
             }
