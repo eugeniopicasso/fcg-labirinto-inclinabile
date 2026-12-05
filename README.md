@@ -2,7 +2,7 @@
 
 Progetto d'esame di Fondamenti di Computer Grafica: un gioco 3D in cui si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. La specifica è in [docs/design.md](docs/design.md).
 
-**Stato:** tappa 09. Il primo livello, letto da `resources/levels/level1.txt`, è disegnato con l'illuminazione di Phong; la tavola si inclina con le frecce o WASD, rispetto alla vista, e la biglia rotola verso il lato abbassato, rallentata dall'attrito, rimbalza contro i muri e vi scorre lungo. Se il centro della biglia entra in una buca il livello ricomincia; sull'arrivo la partita finisce (i tre livelli arrivano con la tappa 10). La camera orbita attorno al centro con il mouse.
+**Stato:** tappa 10. Tre livelli, letti da `resources/levels/`, disegnati con l'illuminazione di Phong; la tavola si inclina con le frecce o WASD, rispetto alla vista, e la biglia rotola verso il lato abbassato, rallentata dall'attrito, rimbalza contro i muri e vi scorre lungo. Se il centro della biglia entra in una buca il livello ricomincia; sull'arrivo si passa al livello successivo, e dopo il terzo la partita è completata. Il titolo della finestra mostra livello, tempo totale e stato (in gioco, in pausa, completato). La camera orbita attorno al centro con il mouse.
 
 ## Requisiti
 - Compilatore C++20 (Clang, GCC o MSVC)
@@ -27,7 +27,8 @@ La build copia `resources/` accanto all'eseguibile; il programma la cerca a part
 | Trascinamento col tasto sinistro | Ruota la camera attorno alla tavola (sempre sopra il pavimento) |
 | Rotella | Zoom |
 | Frecce / WASD | Inclinano la tavola rispetto alla vista (avanti = lontano da chi guarda); al rilascio torna piana |
-| `R` | Ricomincia il livello |
+| `P` | Pausa e ripresa |
+| `R` | Ricomincia il livello; a partita completata ricomincia da capo |
 | `Esc` | Esce |
 
 ## Struttura

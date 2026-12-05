@@ -17,6 +17,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 07 | Moto della biglia: gravità sul piano inclinato, attrito esponenziale, Eulero semi-implicito | [tappa-07.md](tappe/tappa-07.md) |
 | 08 | Collisioni cerchio-quadrato con i muri, rimbalzo smorzato, sotto-passi contro il tunneling | [tappa-08.md](tappe/tappa-08.md) |
 | 09 | Buche e arrivo, stato della partita (`Session`), ripartenza col tasto R | [tappa-09.md](tappe/tappa-09.md) |
+| 10 | Partita completa: tre livelli, tempo totale, pausa, titolo della finestra | [tappa-10.md](tappe/tappa-10.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.

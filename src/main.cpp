@@ -12,6 +12,8 @@
 #include <exception>
 #include <optional>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "core/log.hpp"
 #include "core/paths.hpp"
@@ -165,8 +167,13 @@ void run(sf::Window& window)
     const render::Mesh cube(core::resourcePath("meshes/cube.off"));
     const render::Mesh sphere(core::resourcePath("meshes/sphere.off"));
 
-    // Per ora un solo livello: i tre livelli arrivano con la tappa 10.
-    game::Session session({game::loadLevel(core::resourcePath("levels/level1.txt"))});
+    // I livelli si giocano nell'ordine dei file; un file errato ferma l'avvio
+    // con il messaggio di loadLevel.
+    std::vector<game::Level> levels;
+    for (const char* file : {"levels/level1.txt", "levels/level2.txt", "levels/level3.txt"}) {
+        levels.push_back(game::loadLevel(core::resourcePath(file)));
+    }
+    game::Session session(std::move(levels));
     const render::Scene scene(cube);
 
     glEnable(GL_DEPTH_TEST);
@@ -177,7 +184,10 @@ void run(sf::Window& window)
     Drag drag;
 
     HeldKeys keys;
-    // Per scrivere nel log una volta sola che la partita è finita.
+    // Il titolo si cambia solo quando il testo cambia (al più una volta al
+    // secondo, per il tempo), non a ogni frame.
+    std::string title;
+    // Per scrivere nel log una volta sola che la partita è completata.
     bool finishLogged = false;
     // Misura la durata di ogni frame: l'inclinazione varia a velocità costante
     // in secondi, non in frame, qualunque sia la frequenza dello schermo.
@@ -212,6 +222,10 @@ void run(sf::Window& window)
                 key && key->scancode == sf::Keyboard::Scan::R) {
                 session.restartLevel();
             }
+            if (const auto* key = event->getIf<sf::Event::KeyPressed>();
+                key && key->scancode == sf::Keyboard::Scan::P) {
+                session.togglePause();
+            }
             // Lo stesso evento può interessare entrambi: FocusLost, per esempio,
             // azzera i tasti e interrompe il trascinamento.
             handleKeyEvent(*event, keys);
@@ -226,9 +240,15 @@ void run(sf::Window& window)
         const glm::vec2 direction = input::viewRelativeDirection(keys.screenDirection(), camera.yawDeg);
         // Inclinazione, moto con collisioni, buche e arrivo: tutto nella sessione.
         session.update(direction, dt);
-        if (session.finished() && !finishLogged) {
-            core::log(core::LogLevel::Info, "arrivo raggiunto: partita completata");
-            finishLogged = true;
+        const bool completed = session.status() == game::Status::Completed;
+        if (completed && !finishLogged) {
+            core::log(core::LogLevel::Info, "partita completata in " + game::formatTime(session.elapsedSeconds()));
+        }
+        // Dopo R a partita completata si potrà completarla di nuovo.
+        finishLogged = completed;
+        if (std::string next = game::windowTitle(session); next != title) {
+            title = std::move(next);
+            window.setTitle(title);
         }
         const game::Level& level = session.level();
         const game::Ball& ball = session.ball();
