@@ -94,7 +94,10 @@ void testStartsOnStart()
     CHECK(session.ball().position == glm::vec2(1.5F, 1.5F));
     CHECK(isZero(session.ball().velocity));
     CHECK(session.tilt().x == 0.0F && session.tilt().y == 0.0F);
-    CHECK(!session.finished());
+    CHECK(session.status() == game::Status::Playing);
+    CHECK(session.levelIndex() == 0);
+    CHECK(session.levelCount() == 1);
+    CHECK(session.elapsedSeconds() == 0.0F);
 }
 
 // Rotolando verso la buca, nel frame della caduta la biglia torna sulla
@@ -116,7 +119,7 @@ void testFallRestartsLevel()
         }
     }
     CHECK(fell);
-    CHECK(!session.finished());
+    CHECK(session.status() == game::Status::Playing);
 }
 
 void testRestartLevel()
@@ -142,28 +145,118 @@ void testGoalLoadsNextLevel()
         changed = session.level().start == glm::vec2(2.5F, 1.5F);
     }
     CHECK(changed);
+    CHECK(session.levelIndex() == 1);
     CHECK(session.ball().position == glm::vec2(2.5F, 1.5F));
     CHECK(isZero(session.ball().velocity));
     CHECK(session.tilt().x == 0.0F && session.tilt().y == 0.0F);
-    CHECK(!session.finished());
+    CHECK(session.status() == game::Status::Playing);
 }
 
-// Dopo l'ultimo arrivo la partita è finita: la biglia resta dov'è.
-void testLastGoalFinishes()
+// Fa rotolare la biglia verso destra finché la partita non è completata.
+void playUntilCompleted(game::Session& session)
 {
-    game::Session session({makeLevel(kGoalLevel)});
-    for (int frame = 0; frame < 600 && !session.finished(); ++frame) {
+    for (int frame = 0; frame < 2000 && session.status() != game::Status::Completed; ++frame) {
         session.update({1.0F, 0.0F}, kFrame);
     }
-    CHECK(session.finished());
+}
+
+// Dopo l'ultimo arrivo la partita è completata: biglia, inclinazione e tempo
+// restano fermi, e la pausa non ha effetto.
+void testLastGoalCompletes()
+{
+    game::Session session({makeLevel(kGoalLevel), makeLevel(kSecondLevel)});
+    playUntilCompleted(session);
+    CHECK(session.status() == game::Status::Completed);
+    CHECK(session.levelIndex() == 1);
     CHECK(game::isOnGoal(session.ball(), session.level()));
     const game::Ball before = session.ball();
     const game::Tilt tiltBefore = session.tilt();
+    const float timeBefore = session.elapsedSeconds();
+    CHECK(timeBefore > 0.0F);
     for (int frame = 0; frame < 60; ++frame) {
         session.update({-1.0F, 0.0F}, kFrame);
     }
     CHECK(session.ball().position == before.position);
     CHECK(session.tilt().x == tiltBefore.x);
+    CHECK(session.elapsedSeconds() == timeBefore);
+    session.togglePause();
+    CHECK(session.status() == game::Status::Completed);
+}
+
+// A partita completata R ricomincia da capo: primo livello, tempo azzerato.
+void testRestartAfterCompletion()
+{
+    game::Session session({makeLevel(kGoalLevel), makeLevel(kSecondLevel)});
+    playUntilCompleted(session);
+    session.restartLevel();
+    CHECK(session.status() == game::Status::Playing);
+    CHECK(session.levelIndex() == 0);
+    CHECK(session.elapsedSeconds() == 0.0F);
+    CHECK(session.ball().position == glm::vec2(1.5F, 1.5F));
+}
+
+// In pausa nulla cambia: né biglia, né inclinazione, né tempo.
+void testPauseFreezes()
+{
+    game::Session session({makeLevel(kGoalLevel)});
+    for (int frame = 0; frame < 10; ++frame) {
+        session.update({1.0F, 0.0F}, kFrame);
+    }
+    session.togglePause();
+    CHECK(session.status() == game::Status::Paused);
+    const game::Ball before = session.ball();
+    const float tiltBefore = session.tilt().x;
+    const float timeBefore = session.elapsedSeconds();
+    for (int frame = 0; frame < 60; ++frame) {
+        session.update({1.0F, 0.0F}, kFrame);
+    }
+    CHECK(session.ball().position == before.position);
+    CHECK(session.ball().velocity == before.velocity);
+    CHECK(session.tilt().x == tiltBefore);
+    CHECK(session.elapsedSeconds() == timeBefore);
+    session.togglePause();
+    CHECK(session.status() == game::Status::Playing);
+    session.update({1.0F, 0.0F}, kFrame);
+    CHECK(session.elapsedSeconds() > timeBefore);
+}
+
+// Il tempo è quello della partita: R e le cadute non lo azzerano.
+void testTimeIsTotal()
+{
+    game::Session session({makeLevel(kHoleLevel)});
+    for (int frame = 0; frame < 30; ++frame) {
+        session.update({0.0F, 0.0F}, kFrame);
+    }
+    CHECK(std::abs(session.elapsedSeconds() - 30.0F * kFrame) < 1e-4F);
+    session.restartLevel();
+    CHECK(std::abs(session.elapsedSeconds() - 30.0F * kFrame) < 1e-4F);
+    // Fino alla caduta e oltre: il tempo cresce frame dopo frame.
+    float previous = session.elapsedSeconds();
+    for (int frame = 0; frame < 300; ++frame) {
+        session.update({1.0F, 0.0F}, kFrame);
+        CHECK(session.elapsedSeconds() > previous);
+        previous = session.elapsedSeconds();
+    }
+}
+
+void testFormatTime()
+{
+    CHECK(game::formatTime(0.0F) == "00:00");
+    CHECK(game::formatTime(12.7F) == "00:12");
+    CHECK(game::formatTime(75.9F) == "01:15");
+    CHECK(game::formatTime(3600.0F) == "60:00");
+}
+
+void testWindowTitle()
+{
+    game::Session session({makeLevel(kGoalLevel), makeLevel(kSecondLevel), makeLevel(kGoalLevel)});
+    CHECK(game::windowTitle(session) == "Labirinto - Livello 1/3 - 00:00 - In gioco");
+    session.togglePause();
+    CHECK(game::windowTitle(session) == "Labirinto - Livello 1/3 - 00:00 - In pausa");
+    session.togglePause();
+    playUntilCompleted(session);
+    CHECK(game::windowTitle(session).starts_with("Labirinto - Livello 3/3 - "));
+    CHECK(game::windowTitle(session).ends_with(" - Completato"));
 }
 
 } // namespace
@@ -178,6 +271,11 @@ int main()
     testFallRestartsLevel();
     testRestartLevel();
     testGoalLoadsNextLevel();
-    testLastGoalFinishes();
+    testLastGoalCompletes();
+    testRestartAfterCompletion();
+    testPauseFreezes();
+    testTimeIsTotal();
+    testFormatTime();
+    testWindowTitle();
     return checkResult();
 }
