@@ -22,7 +22,7 @@ glm::mat4 boardToLocal(const game::Level& level);
 
 // Il labirinto statico: pavimento, un cubo per ogni muro, un quadrato scuro
 // per ogni buca e uno verde per l'arrivo. Tutto è figlio di boardTransform,
-// così inclinare la tavola (tappa 06) inclina ogni elemento insieme.
+// così inclinare la tavola inclina ogni elemento insieme.
 class Scene {
 public:
     // Il cubo OFF di lato 1 centrato nell'origine è l'unica mesh del labirinto:
