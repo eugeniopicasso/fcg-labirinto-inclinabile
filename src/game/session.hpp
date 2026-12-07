@@ -27,7 +27,8 @@ public:
     // Un frame: tempo, inclinazione verso l'input, moto con collisioni, poi
     // buche e arrivo. In una buca il livello ricomincia; sull'arrivo si passa
     // al successivo; dopo l'ultimo la partita è completata. Solo in Playing:
-    // negli altri stati non cambia nulla.
+    // negli altri stati non cambia nulla. dt oltre kMaxFrame si tronca; nullo,
+    // negativo o non numerico non fa nulla.
     void update(glm::vec2 input, float dt);
 
     // Tasto R: biglia ferma sulla partenza e tavola piana, senza toccare il

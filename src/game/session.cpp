@@ -1,5 +1,7 @@
 #include "game/session.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <stdexcept>
 #include <utility>
@@ -23,6 +25,13 @@ void Session::update(glm::vec2 input, float dt)
     if (status_ != Status::Playing) {
         return;
     }
+    // Stesse regole di advance, applicate anche a tempo e inclinazione: un dt
+    // non valido non conta, un frame lungo vale al più kMaxFrame. Così
+    // Session non dipende dal troncamento fatto da main.
+    if (!std::isfinite(dt) || dt <= 0.0F) {
+        return;
+    }
+    dt = std::min(dt, kMaxFrame);
     elapsed_ += dt;
     tilt_ = approachTilt(tilt_, input, dt);
     advance(ball_, tilt_, level(), dt);

@@ -37,7 +37,7 @@ La build copia `resources/` accanto all'eseguibile; il programma la cerca a part
 src/core/        funzioni comuni (logger, percorsi delle risorse)
 src/game/        logica senza grafica: livelli, inclinazione, biglia, collisioni, regole, partita
 src/input/       tasti relativi alla vista convertiti in direzioni sulla tavola
-src/render/      shader, mesh sulla GPU, lettura dei file OFF, camera, loader glad
+src/render/      shader, mesh sulla GPU, lettura dei file OFF, camera, scena, loader glad
 src/main.cpp     finestra, contesto OpenGL, ciclo degli eventi
 resources/       shader GLSL, mesh OFF e livelli, copiati accanto all'eseguibile
 tools/           generatore dell'icosfera (resources/meshes/sphere.off)
