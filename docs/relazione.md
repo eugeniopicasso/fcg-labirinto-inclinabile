@@ -19,6 +19,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 09 | Buche e arrivo, stato della partita (`Session`), ripartenza col tasto R | [tappa-09.md](tappe/tappa-09.md) |
 | 10 | Partita completa: tre livelli, tempo totale, pausa, titolo della finestra | [tappa-10.md](tappe/tappa-10.md) |
 | 11 | Modelli di shading flat, Gouraud e Phong, scelti con i tasti 1, 2, 3 | [tappa-11.md](tappe/tappa-11.md) |
+| 12 | Rifinitura: revisione dei commenti e della documentazione, verifica di tutte le tappe da un clone pulito | [tappa-12.md](tappe/tappa-12.md) |
 
 ## Uso dell'AI
 Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.

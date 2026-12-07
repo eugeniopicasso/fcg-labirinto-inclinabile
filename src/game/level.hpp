@@ -21,7 +21,7 @@ struct Level {
     glm::vec2 start{0.0F};   // centro della cella di partenza
 
     // Fuori dalla griglia restituisce Wall: chi chiede una cella vicina al
-    // bordo (le collisioni della tappa 08) non deve controllare i limiti.
+    // bordo (per esempio le collisioni) non deve controllare i limiti.
     Cell at(int c, int r) const;
 };
 
