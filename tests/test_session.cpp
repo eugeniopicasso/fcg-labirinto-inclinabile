@@ -239,6 +239,22 @@ void testTimeIsTotal()
     }
 }
 
+// Un dt anomalo non deve far correre il tempo né l'inclinazione: un frame
+// lungo vale kMaxFrame, un dt nullo, negativo o non numerico non conta.
+void testAbnormalDt()
+{
+    game::Session session({makeLevel(kHoleLevel)});
+    session.update({0.0F, 0.0F}, 10.0F);
+    CHECK(session.elapsedSeconds() == game::kMaxFrame);
+    const float before = session.elapsedSeconds();
+    session.update({1.0F, 0.0F}, -1.0F);
+    session.update({1.0F, 0.0F}, 0.0F);
+    session.update({1.0F, 0.0F}, std::nanf(""));
+    session.update({1.0F, 0.0F}, INFINITY);
+    CHECK(session.elapsedSeconds() == before);
+    CHECK(session.tilt().x == 0.0F && session.tilt().y == 0.0F);
+}
+
 void testFormatTime()
 {
     CHECK(game::formatTime(0.0F) == "00:00");
@@ -275,6 +291,7 @@ int main()
     testRestartAfterCompletion();
     testPauseFreezes();
     testTimeIsTotal();
+    testAbnormalDt();
     testFormatTime();
     testWindowTitle();
     return checkResult();

@@ -1,8 +1,11 @@
 #include <filesystem>
 #include <iostream>
+#include <queue>
+#include <utility>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 #include "check.hpp"
 #include "game/level.hpp"
@@ -97,6 +100,47 @@ void testErrors()
     CHECK(rejectsWith("#####\n#S.O#\n#..G#\n##.##\n", "riga 4"));     // bordo inferiore aperto
 }
 
+// Ricerca in ampiezza dalla partenza su celle adiacenti (4 direzioni), senza
+// entrare in muri né buche: vero se l'arrivo si raggiunge. I corridoi sono
+// larghi almeno una cella e la biglia ha raggio 0.3, quindi un percorso di
+// celle libere è percorribile anche dalla biglia.
+bool goalReachable(const game::Level& level)
+{
+    const int startC = static_cast<int>(level.start.x);
+    const int startR = static_cast<int>(level.start.y);
+    std::vector<bool> seen(level.cells.size(), false);
+    std::queue<std::pair<int, int>> open;
+    open.push({startC, startR});
+    seen[startR * level.width + startC] = true;
+    const int dc[] = {1, -1, 0, 0};
+    const int dr[] = {0, 0, 1, -1};
+    while (!open.empty()) {
+        const auto [c, r] = open.front();
+        open.pop();
+        if (level.at(c, r) == Cell::Goal) {
+            return true;
+        }
+        for (int i = 0; i < 4; ++i) {
+            const int nc = c + dc[i];
+            const int nr = r + dr[i];
+            const Cell cell = level.at(nc, nr); // fuori griglia = Wall
+            if (cell == Cell::Wall || cell == Cell::Hole || seen[nr * level.width + nc]) {
+                continue;
+            }
+            seen[nr * level.width + nc] = true;
+            open.push({nc, nr});
+        }
+    }
+    return false;
+}
+
+void testGoalReachable()
+{
+    CHECK(goalReachable(parse(kValid)));
+    // Arrivo chiuso da una fila di buche: non raggiungibile.
+    CHECK(!goalReachable(parse("#####\n#S.O#\n#OOO#\n#..G#\n#####\n")));
+}
+
 // I livelli del gioco devono essere validi: un errore lì si vedrebbe solo all'avvio.
 void testResourceLevels()
 {
@@ -106,13 +150,18 @@ void testResourceLevels()
         try {
             const game::Level level = game::loadLevel(entry.path());
             CHECK(level.width > 0 && level.height > 0);
+            if (!goalReachable(level)) {
+                std::cerr << "  arrivo irraggiungibile: " << entry.path() << '\n';
+                CHECK(false);
+            }
             ++count;
         } catch (const std::exception& error) {
             std::cerr << "  " << error.what() << '\n';
             CHECK(false);
         }
     }
-    CHECK(count >= 1);
+    // Il gioco carica level1..level3: un file in più o in meno va notato.
+    CHECK(count == 3);
 }
 
 void testMissingFile()
@@ -135,6 +184,7 @@ int main()
     testWindowsLineEndings();
     testMissingFinalNewline();
     testErrors();
+    testGoalReachable();
     testResourceLevels();
     testMissingFile();
     return checkResult();

@@ -26,7 +26,7 @@ La revisione indipendente delle tappe 09-12 non ha trovato errori critici. Corre
 - **Velocità limite nel recap 09.** Il valore 2.4 celle/s valeva per un asse solo; in diagonale si arriva a circa 3.3 celle/s. La conclusione (una verifica di buche e arrivo per frame basta) resta valida: anche nel frame più lungo ammesso la biglia percorre meno del raggio della buca.
 - **`docs/design.md`.** Stato aggiornato ad «approvato» e punti aperti chiusi.
 
-Osservazioni lasciate aperte, perché non cambiano il comportamento del gioco: il test sui livelli reali verifica che ce ne sia almeno uno (non esattamente tre) e la raggiungibilità dell'arrivo senza passare sulle buche è controllata a mano; `Session::update` si affida a `main` per il troncamento di `dt`; la sezione Struttura del README non cita la scena.
+Le tre osservazioni minori rimaste dalla revisione sono state chiuse subito dopo: `test_level` richiede esattamente tre livelli e verifica con una ricerca in ampiezza (quattro direzioni, senza muri né buche) che l'arrivo sia raggiungibile dalla partenza; `Session::update` ignora un `dt` nullo, negativo o non numerico e lo tronca a `kMaxFrame` anche per tempo e inclinazione, senza affidarsi a `main` (nuovo caso `testAbnormalDt` in `test_session`); la sezione Struttura del README cita la scena.
 
 ## 6. Come provarla
 ```bash
