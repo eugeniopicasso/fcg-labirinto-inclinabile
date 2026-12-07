@@ -131,8 +131,8 @@ void advance(Ball& ball, const Tilt& tilt, const Level& level, float dt)
     // ciascuno la biglia percorra circa mezzo raggio al massimo (si usa la
     // velocità di inizio frame, che in 0.1 s cresce di poco): il centro non entra
     // in un muro, quindi non lo può attraversare (niente tunneling). In partita
-    // la biglia non supera ~2.4 celle/s e decide kMaxStep; il limite sullo
-    // spazio è una difesa per velocità più alte.
+    // la biglia non supera ~3.3 celle/s (in diagonale) e decide kMaxStep; il
+    // limite sullo spazio è una difesa per velocità più alte.
     const float speed = glm::length(ball.velocity);
     const float byTime = std::ceil(dt / kMaxStep);
     const float bySpace = std::ceil(speed * dt / (0.5F * kBallRadius));

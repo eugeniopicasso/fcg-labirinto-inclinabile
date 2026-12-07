@@ -1,6 +1,6 @@
 # Labirinto inclinabile: documento di design
 
-Stato: da approvare.
+Stato: approvato. Specifica iniziale, lasciata invariata; le decisioni prese durante lo sviluppo sono nei recap in `tappe/`.
 
 ## Obiettivo
 Gioco 3D semplice: si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. Progetto d'esame di Fondamenti di Computer Grafica, basato su quanto visto nel corso. Conta più un programma piccolo, funzionante e spiegabile che uno ricco.
@@ -74,6 +74,7 @@ Ogni tappa ha un file di recap (`docs/tappe/tappa-NN.md`) che dice cosa è stato
 Branch `main` sempre compilabile, branch brevi `feature/tappa-NN-descrizione`, commit in formato Conventional Commits, tag `Stage_NN` secondo `stages.sh`. Autore dei commit: il titolare del progetto, senza righe di co-autore.
 
 ## Punti aperti
-- Reperire `cube.off` e `sphere.off` (pacchetto dati dei laboratori).
-- Verificare quali parti del codice dei laboratori riusare e dichiararle; controllare `rotation_z` in `matrices.hh`.
-- Verificare come eseguire `stages.sh` su Windows.
+Chiusi durante lo sviluppo:
+- `cube.off` scritto a mano con normali per faccia (tappa 04), `sphere.off` generato da `tools/make_icosphere.cpp` (tappa 02).
+- Codice dei laboratori riusato: elencato nella relazione; le matrici si costruiscono con GLM.
+- `stages.sh` su Windows: non provato; la compilazione su Windows è verificata dalla CI.

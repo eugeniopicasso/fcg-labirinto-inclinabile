@@ -342,6 +342,9 @@ int main(int argc, char* argv[])
     sf::Window window(sf::VideoMode({kWindowWidth, kWindowHeight}), "Labirinto", sf::Style::Default,
                       sf::State::Windowed, settings);
     window.setVerticalSyncEnabled(true);
+    // Senza ripetizione automatica: tenendo premuto P la pausa non lampeggia.
+    // L'inclinazione non ne risente, perché usa pressione e rilascio (HeldKeys).
+    window.setKeyRepeatEnabled(false);
 
     if (!window.setActive(true)) {
         log(LogLevel::Error, "impossibile attivare il contesto OpenGL della finestra");
