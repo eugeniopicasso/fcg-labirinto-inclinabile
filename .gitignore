@@ -3,6 +3,3 @@ build/
 
 # Tappe esportate da stages.sh
 FCG_Stages
-
-# macOS
-.DS_Store

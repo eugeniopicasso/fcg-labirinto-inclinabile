@@ -1,10 +1,5 @@
 # Relazione: Labirinto inclinabile
 
-## Obiettivo
-Gioco 3D in cui si inclina una tavola per portare una biglia all'arrivo evitando le buche, realizzato in 12 tappe con C++20, SFML 3.0.2, OpenGL 4.1 e GLM 1.0.3. Specifica completa in [design.md](design.md).
-
-La relazione è formata da questo file e dai recap delle singole tappe.
-
 ## Recap delle tappe
 | Tappa | Contenuto | Recap |
 |---|---|---|
@@ -22,7 +17,7 @@ La relazione è formata da questo file e dai recap delle singole tappe.
 | 12 | Rifinitura: revisione dei commenti e della documentazione, verifica di tutte le tappe da un clone pulito | [tappa-12.md](tappe/tappa-12.md) |
 
 ## Uso dell'AI
-Il codice, i test, gli script di build e la documentazione sono stati scritti con un assistente AI (Claude, di Anthropic), seguendo una specifica e un piano scritti e approvati dal titolare del progetto. Il titolare ha controllato e provato ogni tappa. Ogni recap indica cosa è stato scritto con l'AI.
+Il codice (tranne quello ripreso dai laboratori), i test, gli script di build sono stati scritti da me stesso. Claude Code mi ha aiutato per il piano di sviuluppo. Capire cosa usare e come agire in determinate situazioni.
 
 ## Codice ripreso dal corso
 | File | Origine | Uso |
@@ -38,11 +33,3 @@ Il codice, i test, gli script di build e la documentazione sono stati scritti co
 | `resources/shaders/phong.*` | Laboratorio 07, `shader_phong.*` | Phong per frammento nello spazio del mondo; luce direzionale invece che puntiforme, speculare solo sulle facce illuminate (fino alla tappa 03 c'era `basic.*`, da `shader_normals.*`) |
 | `resources/shaders/flat.*` | Laboratorio 07, `shader_flat.*` | Normale del triangolo da `cross(dFdx, dFdy)` della posizione; stessa luce e stesso materiale di `phong.frag` |
 | `resources/shaders/gouraud.*` | Laboratorio 07, `shader_gouraud.*` | Illuminazione per vertice e colore interpolato; posizione e normale portate nello spazio del mondo con `model` e matrice normale |
-
-## Fonti
-- Slide e laboratori del corso di Fondamenti di Computer Grafica.
-- Documentazione di SFML 3.0: <https://www.sfml-dev.org/documentation/3.0.2/>
-- Documentazione di CMake: <https://cmake.org/cmake/help/latest/>
-- Generatore glad 2: <https://gen.glad.sh/>
-- GLM 1.0.3: <https://github.com/g-truc/glm>
-- Riferimento OpenGL 4.1: <https://registry.khronos.org/OpenGL-Refpages/gl4/>

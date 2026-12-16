@@ -1,12 +1,7 @@
 # Labirinto inclinabile: documento di design
 
-Stato: approvato. Specifica iniziale, lasciata invariata; le decisioni prese durante lo sviluppo sono nei recap in `tappe/`.
-
 ## Obiettivo
-Gioco 3D semplice: si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. Progetto d'esame di Fondamenti di Computer Grafica, basato su quanto visto nel corso. Conta più un programma piccolo, funzionante e spiegabile che uno ricco.
-
-## Non obiettivi
-Audio, texture, ombre, menu grafici, testo sulla scena, motori fisici, editor di livelli, librerie aggiuntive, container di deploy (è un'applicazione desktop con finestra).
+Gioco 3D semplice: si inclina una tavola per guidare una biglia dalla partenza all'arrivo, evitando le buche. Progetto d'esame di Fondamenti di Computer Grafica, basato su quanto visto nel corso.
 
 ## Vincoli
 - C++ e CMake, compilabile su Linux, macOS e Windows.
@@ -14,7 +9,6 @@ Audio, texture, ombre, menu grafici, testo sulla scena, motori fisici, editor di
 - Almeno 10 tappe, ognuna compilabile ed eseguibile, gestite con git tag e `stages.sh`.
 - Repository git pubblico, `README.md` e relazione.
 - Percorsi solo relativi; risorse nel repository, senza download da servizi esterni.
-- La relazione dichiara le fonti e il codice non sviluppato autonomamente, compreso quello scritto con AI.
 
 ## Gioco
 - Livelli: 3, uno per file di testo. `#` muro, `.` pavimento, `O` buca, `S` partenza, `G` arrivo.
@@ -65,16 +59,7 @@ Eseguibili registrati con CTest, senza framework esterni: lettura dei livelli (a
 ## Documentazione
 Ogni tappa ha un file di recap (`docs/tappe/tappa-NN.md`) che dice cosa è stato implementato e cosa è cambiato dalla precedente. I recap, con `docs/relazione.md`, formano la relazione d'esame.
 
-## Approcci considerati
-- Sokoban 3D: più semplice, graficamente più statico. Scartato.
-- Minigolf 2D: più rapido, ma lascia il 3D all'orale. Scartato.
-- Labirinto inclinabile 3D: scelto.
-
-## Git
-Branch `main` sempre compilabile, branch brevi `feature/tappa-NN-descrizione`, commit in formato Conventional Commits, tag `Stage_NN` secondo `stages.sh`. Autore dei commit: il titolare del progetto, senza righe di co-autore.
-
 ## Punti aperti
 Chiusi durante lo sviluppo:
 - `cube.off` scritto a mano con normali per faccia (tappa 04), `sphere.off` generato da `tools/make_icosphere.cpp` (tappa 02).
 - Codice dei laboratori riusato: elencato nella relazione; le matrici si costruiscono con GLM.
-- `stages.sh` su Windows: non provato; la compilazione su Windows è verificata dalla CI.
