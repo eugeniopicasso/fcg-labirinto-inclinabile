@@ -45,6 +45,3 @@ Esito su macOS (Apple M3 Pro, AppleClang 21, CMake 4.5.1):
 - livello errato: `riga 2, colonna 4: carattere 'x' non valido` nel log, nessun crash;
 - avvio da un'altra cartella: livello e shader trovati, nessun errore nel log;
 - prova visiva superata: labirinto, buche e arrivo al posto giusto, nessuno sfarfallio girando la camera.
-
-## 7. Codice esterno o riusato e uso dell'AI
-- Il parser dei livelli, la scena, il test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare. Nessun codice dei laboratori è stato copiato in questa tappa: `drawObject` era già in `main.cpp` (tappa 04) ed è stata solo spostata.

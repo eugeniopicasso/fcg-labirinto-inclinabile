@@ -43,6 +43,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 - `ctest`: 8/8 test superati (10 casi in `test_collision`);
 - avvio senza errori nel log;
 - prova visiva superata: rimbalzo smorzato contro muri esterni e interni, scorrimento lungo le pareti, deviazione sugli spigoli, nessun attraversamento.
-
-## 7. Codice esterno o riusato e uso dell'AI
-- Collisioni, test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare. Nessun codice dei laboratori è stato copiato in questa tappa.

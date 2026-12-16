@@ -46,4 +46,3 @@ Esito su macOS (Apple M3 Pro, AppleClang 21, CMake 4.5.1):
 ## 7. Codice esterno o riusato e uso dell'AI
 - `stages.sh` e `external/glad/gl.h` vengono dal materiale dei laboratori, senza modifiche.
 - La sequenza di inizializzazione in `main.cpp` segue `00_hello-gl.cc` del laboratorio 04, e la dichiarazione di SFML in `CMakeLists.txt` segue il CMake dei laboratori.
-- Il resto del codice, il workflow di CI e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare.

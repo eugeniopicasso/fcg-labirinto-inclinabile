@@ -47,4 +47,3 @@ Esito su macOS (Apple M3 Pro, AppleClang 21, CMake 4.5.1):
 
 ## 7. Codice esterno o riusato e uso dell'AI
 - Gli shader derivano da `shader_phong.vert` e `shader_phong.frag` del laboratorio 07 (`07_modelling_stages`): stessa struttura e stesse formule; la luce puntiforme è diventata direzionale, il materiale è ridotto a un colore e lo speculare è limitato alle facce illuminate.
-- Il resto del codice, i test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare.

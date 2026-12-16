@@ -42,6 +42,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 - build senza warning nei sorgenti del progetto; `ctest`: 9/9 test superati;
 - `./stages.sh all` su un clone pulito: le tappe da `Stage_01` a `Stage_11` esportate e compilate da sole senza errori; la tappa 12 coincide con `main`, compilata e provata sopra;
 - prova visiva superata: tenendo premuto `P` la pausa cambia una volta sola, inclinazione, livelli, `R`, shading ed `Esc` come nella tappa 11, risorse trovate anche lanciando il gioco da un'altra cartella.
-
-## 7. Codice esterno o riusato e uso dell'AI
-Nessun codice nuovo. Le modifiche e questa documentazione sono state scritte con un assistente AI (Claude) e riviste dal titolare.

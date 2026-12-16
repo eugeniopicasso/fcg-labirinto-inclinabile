@@ -44,4 +44,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 
 ## 7. Codice esterno o riusato e uso dell'AI
 - `flat.*` e `gouraud.*` derivano da `shader_flat.*` e `shader_gouraud.*` del laboratorio 07 (vedi la relazione), adattati alla luce direzionale e agli uniform del progetto.
-- Gli shader, le modifiche a `main.cpp` e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare.

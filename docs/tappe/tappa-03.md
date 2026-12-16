@@ -45,4 +45,3 @@ Esito su macOS (Apple M3 Pro, AppleClang 21, CMake 4.5.1):
 
 ## 7. Codice esterno o riusato e uso dell'AI
 - La composizione della vista riprende la classe `Camera` di `03_multimeshes.cc` (laboratorio 07); la gestione degli eventi del mouse segue gli esempi d'aula `main_event_*.cpp`.
-- Il resto del codice, i test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare.

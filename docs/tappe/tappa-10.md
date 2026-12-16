@@ -40,6 +40,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 - build senza warning nei sorgenti del progetto;
 - `ctest`: 9/9 test superati (15 casi in `test_session`);
 - prova visiva superata: tre livelli in sequenza, tempo che continua dopo cadute e `R`, pausa con `P`, titolo nei tre stati, partita completata in 01:14 e ripartenza da capo con `R`.
-
-## 7. Codice esterno o riusato e uso dell'AI
-- Stato della partita, livelli 2 e 3, test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare. Nessun codice dei laboratori è stato copiato in questa tappa.

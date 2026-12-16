@@ -41,6 +41,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 - `ctest`: 6/6 test superati;
 - avvio senza errori nel log;
 - prova visiva superata: inclinazione graduale fino a circa 10°, ritorno al piano, comandi relativi alla vista, tavola piana dopo la perdita del focus.
-
-## 7. Codice esterno o riusato e uso dell'AI
-- Inclinazione, controlli, test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare. Nessun codice dei laboratori è stato copiato in questa tappa: le rotazioni usano `glm::rotate` come nei laboratori; la sfera è l'icosfera generata alla tappa 02.

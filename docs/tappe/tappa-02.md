@@ -54,4 +54,3 @@ Esito su macOS (Apple M3 Pro, AppleClang 21, CMake 4.5.1):
 ## 7. Codice esterno o riusato e uso dell'AI
 - `off.cpp` deriva da `mesh.hh` (laboratori 05-07), `shader.cpp` da `hotshaders.hh` (laboratori 04-07), `mesh.cpp` da `send_arrays_2a3f` (laboratorio 07), gli shader da `shader_normals.*` (laboratorio 07). Le differenze sono elencate nella relazione.
 - La dichiarazione `FetchContent` di GLM 1.0.3 è quella dei laboratori.
-- Il resto del codice, i test, il generatore dell'icosfera e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare.

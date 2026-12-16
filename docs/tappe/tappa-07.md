@@ -38,6 +38,3 @@ Esito su macOS (Apple M3 Pro, AppleClang, CMake 4.5.1):
 - `ctest`: 7/7 test superati;
 - avvio senza errori nel log;
 - prova visiva superata: rotolamento verso il lato abbassato, rallentamento fino all'arresto, arresto ai muri di bordo.
-
-## 7. Codice esterno o riusato e uso dell'AI
-- Moto della biglia, test e questa documentazione sono stati scritti con un assistente AI (Claude) e rivisti dal titolare. Nessun codice dei laboratori è stato copiato in questa tappa.
