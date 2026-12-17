@@ -55,4 +55,4 @@ Ogni tappa è un tag `Stage_NN`, con un recap in [docs/tappe](docs/tappe).
 ```
 
 ## Relazione
-[docs/relazione.md](docs/relazione.md). Il codice è stato scritto con l'aiuto di un assistente AI; la relazione elenca le parti riprese dal corso.
+[docs/relazione.md](docs/relazione.md). La relazione è stata scritto con l'aiuto di un assistente AI; la relazione elenca le parti riprese dal corso.
